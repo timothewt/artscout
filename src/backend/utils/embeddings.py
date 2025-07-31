@@ -8,8 +8,15 @@ from backend.utils.constants import ARTIST_IDX, GENRE_IDX, YEAR_MEAN, YEAR_STD
 
 
 @lru_cache(maxsize=1)
-def _get_default_image_embedding_model() -> tuple[nn.Module, Callable[[Image.Image], torch.Tensor]]:
+def _get_default_image_embedding_model(
+    device: torch.device = torch.device("cpu"),
+) -> tuple[nn.Module, Callable[[Image.Image], torch.Tensor]]:
     """Builds the model used to embed the artworks images.
+
+    Parameters
+    ----------
+    device : torch.device
+        Torch device on which the model will run. Default is on CPU.
 
     Returns
     -------
@@ -27,25 +34,27 @@ def _get_default_image_embedding_model() -> tuple[nn.Module, Callable[[Image.Ima
     )
     embeddings_model.eval()
 
-    return embeddings_model, weights.transforms()
+    return embeddings_model.to(device), weights.transforms().to(device)
 
 
-def _embed_artwork_image(image: Image.Image) -> torch.Tensor:
+def _embed_artwork_image(image: Image.Image, device: torch.device = torch.device("cpu")) -> torch.Tensor:
     """Embeds the artworks using the image model.
 
     Parameters
     ----------
     image : PIL.Image.Image
         The artwork image to embed into the latent space.
+    device : torch.device
+        Torch device on which the model will run. Default is on CPU.
 
     Returns
     -------
     torch.Tensor
         The image embedding of shape (1280,).
     """
-    model, transform = _get_default_image_embedding_model()
+    model, transform = _get_default_image_embedding_model(device)
     with torch.no_grad():
-        return model(transform(image).unsqueeze(0)).squeeze(0)
+        return model(transform(image).to(device).unsqueeze(0)).squeeze(0)
 
 
 def _embed_artwork_infos(artist: str, genre: str, year: float) -> torch.Tensor:
@@ -78,7 +87,13 @@ def _embed_artwork_infos(artist: str, genre: str, year: float) -> torch.Tensor:
     return torch.cat([artist_encoding, genre_encoding, torch.tensor([year])], dim=-1)
 
 
-def embed_artwork(image: Image.Image, artist: str, genre: str, year: int) -> torch.Tensor:
+def embed_artwork(
+    image: Image.Image,
+    artist: str,
+    genre: str,
+    year: int | None,
+    device: torch.device = torch.device("cpu"),
+) -> torch.Tensor:
     """Embeds an artowrk into a tensor.
 
     Parameters
@@ -89,18 +104,20 @@ def embed_artwork(image: Image.Image, artist: str, genre: str, year: int) -> tor
         The name of the artist.
     genre : str
         The painting genre category.
-    year : int
-        The year of the painting.
+    year : int | None
+        The year of the painting, None if not available. Default is None.
+    device : torch.device
+        Torch device on which the model will run. Default is cpu.
 
     Returns
     -------
     torch.Tensor
         The complete artwork embedding.
     """
-    norm_year = (year - YEAR_MEAN) / YEAR_STD
+    norm_year = ((year or YEAR_MEAN) - YEAR_MEAN) / YEAR_STD
     return torch.cat(
         [
-            _embed_artwork_image(image),
+            _embed_artwork_image(image, device).cpu(),
             _embed_artwork_infos(artist, genre, norm_year),
         ],
         dim=-1,

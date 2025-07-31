@@ -5,20 +5,25 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "web"'                  # Manual trigger
     - if: $CI_COMMIT_TAG                                  # Tags
 
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
 stages:
   - analysis
   - test
 
 default:
-  tags: ["local"]
   interruptible: true
   cache:
+    key: pip-cache
     paths:
       - .cache/pip
 
 .format-python:
+  image: python:3.11
   before_script:
-    - source /venv/bin/activate
+    - python3 -m venv .venv
+    - source .venv/bin/activate
     - python3 -V
   script:
     - pip install --upgrade pip
@@ -30,15 +35,17 @@ format:python:
   extends: .format-python
 
 .test-pytest:
-  stage: test
+  image: python:3.11
   before_script:
-    - source /venv/bin/activate
+    - python3 -m venv .venv
+    - source .venv/bin/activate
     - python3 -V
   script:
     - pip install --upgrade pip
     - pip install -e ".[dev]"
     - pytest --maxfail=5 --disable-warnings -q
 
-test:
+test:python:
+  stage: test
   extends: .test-pytest
 

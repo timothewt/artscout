@@ -4,7 +4,13 @@ import torch
 from typing import Callable
 from torch import nn
 from torchvision.models import efficientnet_v2_s, EfficientNet_V2_S_Weights
-from backend.utils.constants import ARTIST_IDX, GENRE_IDX, YEAR_MEAN, YEAR_STD
+from backend.constants import (
+    ARTIST_IDX,
+    EMBEDDINGS_MATRIX_PATH,
+    GENRE_IDX,
+    YEAR_MEAN,
+    YEAR_STD,
+)
 
 
 @lru_cache(maxsize=1)
@@ -122,3 +128,21 @@ def embed_artwork(
         ],
         dim=-1,
     )
+
+
+@lru_cache(maxsize=1)
+def load_embeddings_matrix() -> torch.Tensor:
+    """Loads the artworks embeddings matrix from the filesystem.
+
+    Returns
+    -------
+    torch.Tensor
+        The embedding matrix of shape (num_artworks, dim_embeddings).
+
+    Raises
+    ------
+    FileNotFoundError
+        If the embedding matrix is not found at the correct path.
+    """
+    matrix = torch.load(EMBEDDINGS_MATRIX_PATH, map_location="cpu")
+    return matrix

@@ -1,7 +1,7 @@
 import torch
 from torch import nn
 from PIL import Image
-from backend.utils.constants import ARTIST_IDX, GENRE_IDX, YEAR_MEAN, YEAR_STD
+from backend.constants import ARTIST_IDX, GENRE_IDX, YEAR_MEAN, YEAR_STD
 from backend.utils.embeddings import (
     _get_default_image_embedding_model,
     _embed_artwork_image,

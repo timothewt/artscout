@@ -14,6 +14,7 @@ stages:
 
 default:
   interruptible: true
+  tags: ["local"]
   cache:
     key: pip-cache
     paths:

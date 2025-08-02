@@ -15,7 +15,7 @@ def dummy_artworks():
             artist="Artist1",
             genre="Genre1",
             year=2000,
-            artwork_path="/path/to/0.jpg",
+            image_path="/path/to/0.jpg",
             emb_idx=0,
         ),
         Artwork(
@@ -24,7 +24,7 @@ def dummy_artworks():
             artist="Artist2",
             genre="Genre2",
             year=2001,
-            artwork_path="/path/to/1.jpg",
+            image_path="/path/to/1.jpg",
             emb_idx=1,
         ),
     ]

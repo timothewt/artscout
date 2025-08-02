@@ -1,6 +1,7 @@
+import random
 from typing import Sequence
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import Row, func, select, text, update
 from backend.models import Artwork
 
 
@@ -17,3 +18,30 @@ def get_artworks_by_ids(session: Session, ids: list[int]) -> Sequence[Artwork]:
 def get_artworks_by_emb_idx(session: Session, indices: list[int]) -> Sequence[Artwork]:
     statement = select(Artwork).where(Artwork.emb_idx.in_(indices))
     return session.execute(statement).scalars().all()
+
+
+def search_artworks_by_title(session: Session, query: str, k: int = 10) -> Sequence[Artwork]:
+    statement = text(
+        """
+        SELECT a.* FROM artwork_titles
+        JOIN artworks a ON a.id = artwork_titles.rowid
+        WHERE artwork_titles MATCH :query
+        ORDER BY a.likes DESC
+        LIMIT :limit
+        """
+    )
+    result = session.execute(statement, {"query": query, "limit": k})
+    ids = [row.id for row in result]
+    return get_artworks_by_ids(session, ids)
+
+
+def get_artworks_by_random(session: Session, k: int = 10) -> Sequence[Artwork]:
+    min_id, max_id = session.query(func.min(Artwork.id), func.max(Artwork.id)).first()
+    random_ids = [random.randint(min_id, max_id) for _ in range(k * 3)]
+    return session.query(Artwork).filter(Artwork.id.in_(random_ids)).limit(k).all()
+
+
+def like_artwork_by_id(session: Session, artwork_id: int) -> None:
+    statement = update(Artwork).where(Artwork.id == artwork_id).values(likes=Artwork.likes + 1)
+    session.execute(statement)
+    session.commit()

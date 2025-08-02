@@ -1,15 +1,15 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 
 
 class ArtworkRead(BaseModel):
-    id: int
-    title: str
-    artist: str
-    genre: Optional[str]
-    year: Optional[int]
-    image_path: str
-    emb_idx: int
+    id: int = Field(..., gt=0, description="Unique artwork identifier")
+    title: str = Field(..., min_length=1, description="Artwork title")
+    artist: str = Field(..., min_length=1, description="Artist name")
+    genre: Optional[str] = Field(None, description="Artwork genre")
+    year: Optional[int] = Field(None, le=2030, description="Year created")
+    image_path: str = Field(..., min_length=1, description="Path to artwork image")
+    likes: int = Field(0, ge=0, description="Number of likes")
+    emb_idx: int = Field(..., ge=0, description="Embedding index")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

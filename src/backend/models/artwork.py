@@ -1,11 +1,21 @@
-from sqlmodel import Field, SQLModel
+from sqlalchemy.orm import Mapped, mapped_column
+
+from backend.db import Base
 
 
-class Artwork(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)  # Index in the database.
-    title: str  # Title of the painting.
-    artist: str  # Artist of the painting.
-    genre: str  # Genre of the painting.
-    year: int | None  # Original year of the painting.
-    artwork_path: str  # The artwork image path relative to the project root.
-    emb_idx: int  # Index of the artwork in the embedding matrix.
+class Artwork(Base):
+    __tablename__ = "artworks"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)  # Index in the database
+    artist: Mapped[str] = mapped_column(nullable=False)  # Artist of the painting
+    title: Mapped[str] = mapped_column(nullable=False)  # Title of the painting
+    genre: Mapped[str] = mapped_column(nullable=True)  # Genre of the painting
+    year: Mapped[int] = mapped_column(nullable=True)  # Original year of the painting
+    image_path: Mapped[str] = mapped_column(nullable=False)  # Relative path to image from the project root
+    emb_idx: Mapped[int] = mapped_column(nullable=False)  # Index in embedding matrix
+
+    def __repr__(self) -> str:
+        return (
+            f"Artwork(id={self.id}, title='{self.title}', artist='{self.artist}', genre='{self.genre}', "
+            f"year={self.year}, image_path='{self.image_path}', emb_idx={self.emb_idx})"
+        )

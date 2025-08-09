@@ -1,0 +1,322 @@
+import React, { useState, useEffect } from "react";
+import { Search, Trash2 } from "lucide-react";
+import {
+  CollectionSidebar,
+  SearchBar,
+  LoadingSpinner,
+  AnimatedBackground,
+  ArtworkGrid,
+  ArtworkCard,
+  DetailView,
+  Footer,
+} from "./components";
+import { useArtworkManager } from "./hooks/useArtworkManager";
+import type { Artwork } from "./types/artwork";
+
+// Main App Component
+export default function ArtworkRecommendationApp() {
+  const [currentView, setCurrentView] = useState("main");
+  const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Handle browser back/forward navigation
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (event.state) {
+        if (event.state.view === "detail" && event.state.artworkData) {
+          // User navigated forward to a detail view
+          setCurrentView("detail");
+          setSelectedArtwork(event.state.artworkData);
+          setSidebarOpen(false);
+        } else {
+          // Navigate to main view (back navigation or initial state)
+          setCurrentView("main");
+          setSelectedArtwork(null);
+          setSidebarOpen(false);
+        }
+      } else {
+        // No state - go to main view
+        setCurrentView("main");
+        setSelectedArtwork(null);
+        setSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+
+    // Set initial state only if there's no hash or state
+    if (!window.location.hash || !window.history.state) {
+      window.history.replaceState(
+        { view: "main" },
+        "ArtScout - Discover Artworks",
+        "#",
+      );
+    }
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  const {
+    searchQuery,
+    setSearchQuery,
+    searchResults,
+    selectedArtworks,
+    recommendations,
+    likedArtworks,
+    loading,
+    error,
+    toggleLike,
+    getRecommendations,
+    addToSelected,
+    removeFromSelected,
+    currentPage,
+    setCurrentPage,
+    onFeelingLucky,
+    clearRecommendations,
+    clearCollection,
+  } = useArtworkManager();
+
+  const viewArtworkDetail = (artwork: Artwork) => {
+    setSelectedArtwork(artwork);
+    setCurrentView("detail");
+    setSidebarOpen(false);
+    // Push state to browser history with full artwork data
+    window.history.pushState(
+      {
+        view: "detail",
+        artworkId: artwork.id,
+        artworkData: artwork, // Store complete artwork data for forward navigation
+      },
+      `${artwork.title} - ArtScout`,
+      `#artwork-${artwork.id}`,
+    );
+  };
+
+  const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
+    await toggleLike(artworkId, isLiked);
+    if (selectedArtwork && selectedArtwork.id === artworkId) {
+      setSelectedArtwork((prev) =>
+        prev
+          ? {
+              ...prev,
+              likes: isLiked ? prev.likes - 1 : prev.likes + 1,
+            }
+          : null,
+      );
+    }
+  };
+
+  if (currentView === "detail" && selectedArtwork) {
+    const isInCollection = selectedArtworks.some(
+      (artwork) => artwork.id === selectedArtwork.id,
+    );
+    return (
+      <DetailView
+        artwork={selectedArtwork}
+        onBack={() => {
+          // Use browser's back navigation instead of replacing state
+          window.history.back();
+        }}
+        onToggleLike={handleToggleLike}
+        onAdd={addToSelected}
+        onRemove={removeFromSelected}
+        isLiked={likedArtworks.has(selectedArtwork.id)}
+        isInCollection={isInCollection}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#f3f1ff] via-[#e9e5ff] to-orange-50 relative flex">
+      <AnimatedBackground />
+
+      {/* Collection Sidebar */}
+      <CollectionSidebar
+        selectedArtworks={selectedArtworks}
+        onRemove={removeFromSelected}
+        onToggleLike={handleToggleLike}
+        onView={viewArtworkDetail}
+        likedArtworks={likedArtworks}
+        onGetRecommendations={getRecommendations}
+        onClearCollection={clearCollection}
+        loading={loading}
+        isOpen={sidebarOpen}
+        onToggle={() => setSidebarOpen(!sidebarOpen)}
+      />
+
+      {/* Main Content */}
+      <div className="flex-1 relative z-10 lg:ml-96 flex flex-col min-h-screen">
+        <div className="max-w-6xl mx-auto p-6 flex-1">
+          {/* Header */}
+          <div className="text-center mb-12 pt-6">
+            <div className="mb-6 lg:ml-0 ml-12">
+              <img
+                src="/logo.png"
+                alt="ArtScout - Discover Artworks"
+                className="h-16 object-contain mx-auto"
+              />
+            </div>
+            <p className="text-lg text-gray-600 font-medium max-w-2xl mx-auto">
+              Discover extraordinary artworks with AI-powered recommendations
+            </p>
+          </div>
+
+          {/* Search Section */}
+          <div className="mb-12">
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              onFeelingLucky={onFeelingLucky}
+            />
+          </div>
+
+          {/* Stats Dashboard */}
+          {/* {(selectedArtworks.length > 0 || searchResults.length > 0 || recommendations.length > 0) && ( */}
+          {/*   <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12"> */}
+          {/*     <StatsCard  */}
+          {/*       icon={Search}  */}
+          {/*       label="Search Results"  */}
+          {/*       value={searchResults.length}  */}
+          {/*       color="blue"  */}
+          {/*     /> */}
+          {/*     <StatsCard  */}
+          {/*       icon={Sparkles}  */}
+          {/*       label="Recommendations"  */}
+          {/*       value={recommendations.length}  */}
+          {/*       color="green"  */}
+          {/*     /> */}
+          {/*     <StatsCard  */}
+          {/*       icon={Heart}  */}
+          {/*       label="Liked Artworks"  */}
+          {/*       value={likedArtworks.size}  */}
+          {/*       color="orange"  */}
+          {/*     /> */}
+          {/*   </div> */}
+          {/* )} */}
+
+          {/* Error Message */}
+          {error && (
+            <div className="mb-8 max-w-2xl mx-auto">
+              <div className="p-4 bg-red-100 border border-red-200 text-red-700 rounded-xl text-center font-medium">
+                {error}
+              </div>
+            </div>
+          )}
+
+          {/* Loading State */}
+          {loading && <LoadingSpinner />}
+
+          {/* Search Results */}
+          {!loading && searchResults.length > 0 && (
+            <>
+              <ArtworkGrid
+                artworks={searchResults}
+                title="Search Results"
+                subtitle=""
+                showAddButton={true}
+                onAdd={addToSelected}
+                onRemove={removeFromSelected}
+                onToggleLike={handleToggleLike}
+                onView={viewArtworkDetail}
+                likedArtworks={likedArtworks}
+                selectedArtworks={selectedArtworks}
+              />
+
+              <div className="flex justify-center items-center gap-4 mt-6">
+                <button
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 0))
+                  }
+                  disabled={currentPage === 0}
+                  className={`px-4 py-2 bg-white rounded-xl shadow hover:bg-[#e9e5ff] disabled:opacity-50 ${currentPage === 0 ? `text-gray-200` : `text-gray-700`}`}
+                >
+                  ← Previous
+                </button>
+
+                <span className="text-gray-600 font-medium">
+                  Page {currentPage + 1}
+                </span>
+
+                <button
+                  onClick={() => setCurrentPage((prev) => prev + 1)}
+                  disabled={searchResults.length != 12}
+                  className={`px-4 py-2 bg-white rounded-xl shadow hover:bg-[#e9e5ff] disabled:opacity-50 ${searchResults.length != 12 ? `text-gray-200` : `text-gray-700`}`}
+                >
+                  Next →
+                </button>
+              </div>
+            </>
+          )}
+
+          {/* Recommendations */}
+          {!loading && recommendations.length > 0 && (
+            <div className="mt-16">
+              <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+                <div className="text-center sm:text-left">
+                  <h2 className="text-3xl font-bold mb-2 text-gray-800">
+                    ✨ Recommended for You
+                  </h2>
+                  <p className="text-lg text-gray-600 font-medium">
+                    AI-curated based on your collection
+                  </p>
+                </div>
+                <button
+                  onClick={clearRecommendations}
+                  className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm border border-gray-200 text-gray-600 hover:text-red-600 hover:border-red-300 hover:bg-red-50 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md font-medium text-sm focus:ring-2 focus:ring-red-200 focus:outline-none group"
+                  aria-label="Clear recommendations"
+                >
+                  <Trash2
+                    size={16}
+                    className="group-hover:text-red-600 transition-colors"
+                  />
+                  <span>Clear</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
+                {recommendations.map((artwork) => {
+                  const isInCollection = selectedArtworks.some(
+                    (selected) => selected.id === artwork.id,
+                  );
+                  return (
+                    <ArtworkCard
+                      key={artwork.id}
+                      artwork={artwork}
+                      showAddButton={true}
+                      onAdd={addToSelected}
+                      onRemove={removeFromSelected}
+                      onToggleLike={handleToggleLike}
+                      onView={viewArtworkDetail}
+                      isLiked={likedArtworks.has(artwork.id)}
+                      isInCollection={isInCollection}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Empty State */}
+          {!loading && searchQuery && searchResults.length === 0 && (
+            <div className="text-center py-16">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Search size={32} className="text-gray-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-600 mb-2">
+                No artworks found
+              </h3>
+              <p className="text-sm text-gray-500">
+                Try a different keyword or explore popular styles above.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <Footer />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,115 @@
+const API_BASE = "http://localhost:8000/api";
+
+export const artworkService = {
+  async search(query: string, page = 0) {
+    try {
+      const response = await fetch(
+        `${API_BASE}/artworks?q=${encodeURIComponent(query)}&k=12&page=${page}`,
+        {
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(`Search failed: ${response.status} - ${errorData}`);
+      }
+      return response.json();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+
+  async likeArtwork(artworkId: string) {
+    try {
+      const response = await fetch(`${API_BASE}/artworks/${artworkId}/like`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to like artwork: ${response.status}`);
+      }
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+
+  async unlikeArtwork(artworkId: string) {
+    try {
+      const response = await fetch(`${API_BASE}/artworks/${artworkId}/like`, {
+        method: "DELETE",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) {
+        throw new Error(`Failed to unlike artwork: ${response.status}`);
+      }
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+
+  async getRecommendations(artworkIds: string[], k = 12) {
+    try {
+      const response = await fetch(`${API_BASE}/artworks/recommendations`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ artwork_ids: artworkIds, k }),
+      });
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(
+          `Recommendations failed: ${response.status} - ${errorData}`,
+        );
+      }
+      return response.json();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+
+  async getRandomArtworks(k = 8) {
+    try {
+      const response = await fetch(`${API_BASE}/artworks/random?k=${k}`, {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(
+          `Random artworks failed: ${response.status} - ${errorData}`,
+        );
+      }
+      return response.json();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+};

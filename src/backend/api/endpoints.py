@@ -1,9 +1,10 @@
-from fastapi import APIRouter, HTTPException, Query
+from operator import add
+from fastapi import APIRouter, HTTPException, Query, Request
 from backend.db import (
     get_session,
     get_artwork_by_id,
     search_artworks_by_title,
-    like_artwork_by_id,
+    add_to_artworks_likes_by_id,
 )
 from backend.db.queries import get_artworks_by_random
 from backend.models import ArtworkRead, RecommendationRequest
@@ -13,21 +14,51 @@ router = APIRouter()
 
 
 @router.get("/artworks/random", response_model=list[ArtworkRead])
-def get_random_artworks(k: int = Query(10, gt=0, le=100)):
+def get_random_artworks(request: Request, k: int = Query(10, gt=0, le=100)):
     with get_session() as session:
-        return get_artworks_by_random(session, k)
+        artworks = get_artworks_by_random(session, k)
+
+        base_url = str(request.base_url)
+
+        for art in artworks:
+            if art.image_path.startswith("./data/"):
+                art.image_path = base_url + art.image_path.replace("./data/", "media/", 1)
+
+        return artworks
 
 
 @router.get("/artworks", response_model=list[ArtworkRead])
-def get_artworks(q: str = Query(..., min_length=1)):
+def get_artworks(
+    request: Request,
+    q: str = Query(..., min_length=1),
+    k: int = Query(10, gt=0, le=100),
+    page: int = Query(0, ge=0, le=100),
+):
     with get_session() as session:
-        return search_artworks_by_title(session, q)
+        artworks = search_artworks_by_title(session, q, k, page)
+
+        base_url = str(request.base_url)
+
+        for art in artworks:
+            if art.image_path.startswith("./data/"):
+                art.image_path = base_url + art.image_path.replace("./data/", "media/", 1)
+
+        return artworks
 
 
 @router.post("/artworks/recommendations", response_model=list[ArtworkRead])
-def recommend_artworks(request: RecommendationRequest):
+def recommend_artworks(request: Request, rec_request: RecommendationRequest):
     try:
-        return get_recommendations(request.artwork_ids, request.k)
+        recommendations = get_recommendations(rec_request.artwork_ids, rec_request.k)
+
+        base_url = str(request.base_url)
+
+        for art in recommendations:
+            if art.image_path.startswith("./data/"):
+                art.image_path = base_url + art.image_path.replace("./data/", "media/", 1)
+
+        return recommendations
+
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except LookupError as e:
@@ -42,13 +73,26 @@ def like_artwork(artwork_id: int):
         artwork = get_artwork_by_id(session, artwork_id)
         if not artwork:
             raise HTTPException(status_code=404, detail="Artwork not found")
-        like_artwork_by_id(session, artwork_id)
+        add_to_artworks_likes_by_id(session, artwork_id, 1)
+
+
+@router.delete("/artworks/{artwork_id}/like", status_code=204)
+def unlike_artwork(artwork_id: int):
+    with get_session() as session:
+        artwork = get_artwork_by_id(session, artwork_id)
+        if not artwork:
+            raise HTTPException(status_code=404, detail="Artwork not found")
+        add_to_artworks_likes_by_id(session, artwork_id, -1)
 
 
 @router.get("/artworks/{artwork_id}", response_model=ArtworkRead)
-def get_artwork(artwork_id: int):
+def get_artwork(request: Request, artwork_id: int):
     with get_session() as session:
         artwork = get_artwork_by_id(session, artwork_id)
         if artwork is None:
             raise HTTPException(status_code=404, detail="Artwork not found")
+
+        if artwork.image_path.startswith("./data/"):
+            artwork.image_path = str(request.base_url) + artwork.image_path.replace("./data/", "media/", 1)
+
         return artwork

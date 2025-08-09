@@ -23,24 +23,11 @@ def create_fts5_table() -> None:
             text(
                 """
                 CREATE VIRTUAL TABLE IF NOT EXISTS artwork_titles 
-                USING fts5(artist, title, content='artworks', content_rowid='id')
+                USING fts5(artist, title, genre, content='artworks', content_rowid='id')
                 """
             )
         )
-        session.commit()
-
-
-def populate_fts5_table() -> None:
-    """Popuplates the FTS5 virtual table with the Artworks table content."""
-    with SessionLocal() as session:
-        session.execute(
-            text(
-                """
-                INSERT INTO artwork_titles(rowid, artist, title)
-                SELECT id, artist, title FROM artworks;
-                """
-            )
-        )
+        session.execute(text("INSERT INTO artwork_titles(artwork_titles) VALUES('rebuild');"))
         session.commit()
 
 

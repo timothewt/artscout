@@ -1,0 +1,77 @@
+export interface Artwork {
+  id: string;
+  title: string;
+  artist: string;
+  image_path: string;
+  likes: number;
+  genre?: string;
+  year?: string;
+}
+
+export interface ArtworkCardProps {
+  artwork: Artwork;
+  showAddButton?: boolean;
+  showRemoveButton?: boolean;
+  onAdd: (artwork: Artwork) => void;
+  onRemove: (artworkId: string) => void;
+  onToggleLike: (artworkId: string, isLiked: boolean) => void;
+  onView: (artwork: Artwork) => void;
+  size?: "small" | "default" | "large";
+  isLiked?: boolean;
+  compact?: boolean;
+  isInCollection?: boolean;
+}
+
+export interface CollectionSidebarProps {
+  selectedArtworks: Artwork[];
+  onRemove: (artworkId: string) => void;
+  onToggleLike: (artworkId: string, isLiked: boolean) => void;
+  onView: (artwork: Artwork) => void;
+  likedArtworks: Set<string>;
+  onGetRecommendations: () => void;
+  onClearCollection: () => void;
+  loading: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export interface SearchBarProps {
+  value: string;
+  onChange: (value: string) => void;
+  onFeelingLucky: () => void;
+  placeholder?: string;
+}
+
+export interface ArtworkGridProps {
+  artworks: Artwork[];
+  title: string;
+  subtitle?: string;
+  showAddButton?: boolean;
+  onAdd: (artwork: Artwork) => void;
+  onRemove: (artworkId: string) => void;
+  onToggleLike: (artworkId: string, isLiked: boolean) => void;
+  onView: (artwork: Artwork) => void;
+  likedArtworks?: Set<string>;
+  selectedArtworks?: Artwork[];
+}
+
+export interface DetailViewProps {
+  artwork: Artwork;
+  onBack: () => void;
+  onToggleLike: (artworkId: string, isLiked: boolean) => void;
+  onAdd: (artwork: Artwork) => void;
+  onRemove: (artworkId: string) => void;
+  isLiked?: boolean;
+  isInCollection?: boolean;
+}
+
+export interface LoadingSpinnerProps {
+  message?: string;
+}
+
+export interface StatsCardProps {
+  icon: React.ComponentType<{ size: number; className?: string }>;
+  label: string;
+  value: number;
+  color?: "purple" | "blue" | "green" | "orange";
+}

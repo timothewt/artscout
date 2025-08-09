@@ -20,17 +20,17 @@ def get_artworks_by_emb_idx(session: Session, indices: list[int]) -> Sequence[Ar
     return session.execute(statement).scalars().all()
 
 
-def search_artworks_by_title(session: Session, query: str, k: int = 10) -> Sequence[Artwork]:
+def search_artworks_by_title(session: Session, query: str, k: int = 10, page: int = 0) -> Sequence[Artwork]:
     statement = text(
         """
         SELECT a.* FROM artwork_titles
         JOIN artworks a ON a.id = artwork_titles.rowid
         WHERE artwork_titles MATCH :query
         ORDER BY a.likes DESC
-        LIMIT :limit
+        LIMIT :limit OFFSET :offset
         """
     )
-    result = session.execute(statement, {"query": query, "limit": k})
+    result = session.execute(statement, {"query": query, "limit": k, "offset": page * k})
     ids = [row.id for row in result]
     return get_artworks_by_ids(session, ids)
 
@@ -41,7 +41,7 @@ def get_artworks_by_random(session: Session, k: int = 10) -> Sequence[Artwork]:
     return session.query(Artwork).filter(Artwork.id.in_(random_ids)).limit(k).all()
 
 
-def like_artwork_by_id(session: Session, artwork_id: int) -> None:
+def add_to_artworks_likes_by_id(session: Session, artwork_id: int, value: int) -> None:
     statement = update(Artwork).where(Artwork.id == artwork_id).values(likes=Artwork.likes + 1)
     session.execute(statement)
     session.commit()

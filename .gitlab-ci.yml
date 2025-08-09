@@ -35,6 +35,22 @@ format:python:
   stage: analysis
   extends: .format-python
 
+.format-react:
+  image: node:20
+  before_script:
+    - cd src/frontend
+    - npm ci
+  script:
+    - npm run check-format
+  cache:
+    key: node-modules-cache
+    paths:
+      - src/frontend/node_modules/
+
+format:react:
+  stage: analysis
+  extends: .format-react
+
 .test-pytest:
   image: python:3.11
   before_script:

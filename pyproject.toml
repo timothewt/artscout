@@ -3,8 +3,8 @@ requires = ["setuptools>=80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "artrec"
-version = "0.0.1"
+name = "artscout"
+version = "0.1.0"
 description = "An artworks Recommender System based on Deep Learning models."
 authors = [
     {name = "Timothé Watteau", email = "timothe.wt@gmail.com"},
@@ -14,13 +14,13 @@ license = {file = "LICENSE"}
 requires-python = ">=3.11"
 dependencies = [
     "setuptools>=80.9.0", 
-	"torchvision>=0.22.1",
+	"torchvision==0.23.0",
     "fastapi==0.116.1",
 	"sqlalchemy==2.0.42",
 	"pydantic==2.11.7",
-    # "python-multipart==0.0.20",
     "uvicorn==0.35.0",
     "gunicorn==23.0.0",
+	"pandas==2.3.1"
 ]
 
 [project.optional-dependencies]

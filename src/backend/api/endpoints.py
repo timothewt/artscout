@@ -13,6 +13,12 @@ from backend.services import get_recommendations
 router = APIRouter()
 
 
+@router.get("/health")
+def health_check():
+    """Health check endpoint for container health monitoring."""
+    return {"status": "healthy"}
+
+
 @router.get("/artworks/random", response_model=list[ArtworkRead])
 def get_random_artworks(request: Request, k: int = Query(10, gt=0, le=100)):
     with get_session() as session:

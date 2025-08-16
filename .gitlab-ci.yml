@@ -7,18 +7,24 @@ workflow:
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  # CD
+  BACKEND_IMAGE: $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+  FRONTEND_IMAGE: $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+  TAG_LATEST: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME:latest
+  TAG_COMMIT: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_NAME:$CI_COMMIT_SHORT_SHA
 
 stages:
   - analysis
   - test
+  - build
+  - deploy
 
 default:
   interruptible: true
   tags: ["local"]
-  cache:
-    key: pip-cache
-    paths:
-      - .cache/pip
+
+# Analysis stage jobs
+# ------------------------------------------------------------------------------
 
 .format-python:
   image: python:3.11
@@ -51,12 +57,11 @@ format:react:
   stage: analysis
   extends: .format-react
 
+# Test stage jobs
+# ------------------------------------------------------------------------------
+
 .test-pytest:
-  image: python:3.11
-  before_script:
-    - python3 -m venv .venv
-    - source .venv/bin/activate
-    - python3 -V
+  image: registry.gitlab.com/timothewt/artscout/pytorch-cpu:latest
   script:
     - pip install --upgrade pip
     - pip install -e ".[dev]"
@@ -65,4 +70,59 @@ format:react:
 test:python:
   stage: test
   extends: .test-pytest
+  cache:
+    key: pip-cache
+    paths:
+      - .cache/pip
 
+# Build stage jobs
+# ------------------------------------------------------------------------------
+
+build:
+  image: docker:28.3.3-cli
+  stage: build
+  services:
+    - name: docker:28.3.3-dind
+      alias: docker
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  script:
+    - VITE_API_BASE_URL=$VITE_API_BASE_URL docker compose build
+    - docker compose push
+  environment:
+    name: production
+
+# Deploy stage jobs
+# ------------------------------------------------------------------------------
+
+.deploy-prod:
+  image: alpine:latest
+  stage: deploy
+  before_script:
+    - chmod og= "$ID_ED25519"
+    - apk update && apk add openssh-client rsync
+  script:
+    # Copy the docker-compose.yml file to the server
+    - rsync -az -e "ssh -i $ID_ED25519 -o StrictHostKeyChecking=no" docker-compose.yml $SERVER_USER@$SERVER_IP:/home/$SERVER_USER/
+
+    # Start the containers with Docker compose
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY"
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker compose -f /home/$SERVER_USER/docker-compose.yml pull"
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker compose -f /home/$SERVER_USER/docker-compose.yml down -v"
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker container prune -f"
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "BACKEND_IMAGE='$BACKEND_IMAGE' FRONTEND_IMAGE='$FRONTEND_IMAGE' docker compose -f /home/$SERVER_USER/docker-compose.yml up -d --force-recreate --remove-orphans"
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker container prune -f"
+
+    # Log to check if all containers run fine
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker compose ps"
+
+
+deploy:
+  tags:
+    - artscout_deploy
+  extends: .deploy-prod
+  environment:
+    name: production
+    url: https://artscout.online
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'

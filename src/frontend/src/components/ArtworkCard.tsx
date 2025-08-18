@@ -1,4 +1,5 @@
 import { Heart, Eye, Plus, X } from "lucide-react";
+import { useState, useEffect } from "react";
 import type { ArtworkCardProps } from "../types/artwork";
 
 export const ArtworkCard = ({
@@ -14,6 +15,12 @@ export const ArtworkCard = ({
   compact = false,
   isInCollection = false,
 }: ArtworkCardProps) => {
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+
+  useEffect(() => {
+    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  }, []);
+
   const cardSizes = {
     small: "h-32",
     default: compact ? "h-40" : "h-64",
@@ -38,14 +45,24 @@ export const ArtworkCard = ({
               "https://placehold.co/600x400?text=Artwork+Preview";
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400" />
+        <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent transition-all duration-400 ${
+          isTouchDevice ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        }`} />
 
-        <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-400 transform translate-y-2 group-hover:translate-y-0">
+        <div className={`absolute top-3 right-3 flex gap-2 ${
+          isTouchDevice
+            ? 'opacity-100'
+            : 'opacity-0 group-hover:opacity-100 transition-all duration-400 transform translate-y-2 group-hover:translate-y-0'
+        }`}>
           {showAddButton && (
             <button
-              onClick={() =>
-                isInCollection ? onRemove(artwork.id) : onAdd(artwork)
-              }
+              onClick={() => {
+                if (isInCollection) {
+                  onRemove(artwork.id);
+                } else {
+                  onAdd(artwork);
+                }
+              }}
               className={`text-white p-2.5 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-110 backdrop-blur-sm focus:ring-2 focus:outline-none ${
                 isInCollection
                   ? "bg-red-500 hover:bg-red-600 focus:ring-red-300"
@@ -72,7 +89,11 @@ export const ArtworkCard = ({
           )}
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-3 transform translate-y-full group-hover:translate-y-0 transition-transform duration-400">
+        <div className={`absolute bottom-0 left-0 right-0 p-3 ${
+          isTouchDevice
+            ? 'transform translate-y-0'
+            : 'transform translate-y-full group-hover:translate-y-0 transition-transform duration-400'
+        }`}>
           <div className="flex gap-2">
             <button
               onClick={() => onToggleLike(artwork.id, isLiked)}

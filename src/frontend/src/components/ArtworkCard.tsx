@@ -18,7 +18,7 @@ export const ArtworkCard = ({
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   useEffect(() => {
-    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    setIsTouchDevice("ontouchstart" in window || navigator.maxTouchPoints > 0);
   }, []);
 
   const cardSizes = {
@@ -45,15 +45,19 @@ export const ArtworkCard = ({
               "https://placehold.co/600x400?text=Artwork+Preview";
           }}
         />
-        <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent transition-all duration-400 ${
-          isTouchDevice ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-        }`} />
+        <div
+          className={`absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent transition-all duration-400 ${
+            isTouchDevice ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          }`}
+        />
 
-        <div className={`absolute top-3 right-3 flex gap-2 ${
-          isTouchDevice
-            ? 'opacity-100'
-            : 'opacity-0 group-hover:opacity-100 transition-all duration-400 transform translate-y-2 group-hover:translate-y-0'
-        }`}>
+        <div
+          className={`absolute top-3 right-3 flex gap-2 ${
+            isTouchDevice
+              ? "opacity-100"
+              : "opacity-0 group-hover:opacity-100 transition-all duration-400 transform translate-y-2 group-hover:translate-y-0"
+          }`}
+        >
           {showAddButton && (
             <button
               onClick={() => {
@@ -89,11 +93,13 @@ export const ArtworkCard = ({
           )}
         </div>
 
-        <div className={`absolute bottom-0 left-0 right-0 p-3 ${
-          isTouchDevice
-            ? 'transform translate-y-0'
-            : 'transform translate-y-full group-hover:translate-y-0 transition-transform duration-400'
-        }`}>
+        <div
+          className={`absolute bottom-0 left-0 right-0 p-3 ${
+            isTouchDevice
+              ? "transform translate-y-0"
+              : "transform translate-y-full group-hover:translate-y-0 transition-transform duration-400"
+          }`}
+        >
           <div className="flex gap-2">
             <button
               onClick={() => onToggleLike(artwork.id, isLiked)}

@@ -118,8 +118,8 @@ export const useArtworkManager = () => {
     setLoading(true);
     try {
       const data = await artworkService.getRandomArtworks(8);
-      setSearchQuery("");
       setSearchResults(data);
+      setCurrentPage(0);
       setError("");
     } catch (error) {
       console.error("Random artworks failed:", error);

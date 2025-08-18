@@ -85,7 +85,7 @@ build:
     - name: docker:28.3.3-dind
       alias: docker
   before_script:
-    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+    - echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
   script:
     - VITE_API_BASE_URL=$VITE_API_BASE_URL docker compose build
     - docker compose push
@@ -106,7 +106,7 @@ build:
     - rsync -az -e "ssh -i $ID_ED25519 -o StrictHostKeyChecking=no" docker-compose.yml $SERVER_USER@$SERVER_IP:/home/$SERVER_USER/
 
     # Start the containers with Docker compose
-    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY"
+    - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY"
     - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker compose -f /home/$SERVER_USER/docker-compose.yml pull"
     - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker compose -f /home/$SERVER_USER/docker-compose.yml down -v"
     - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "docker container prune -f"

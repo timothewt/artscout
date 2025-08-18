@@ -9,6 +9,7 @@ services:
       - "8000:8000"
     volumes:
       - ./data:/app/data
+      - ./database.sqlite:/app/database.sqlite
     environment:
       - PYTHONPATH=/app
     healthcheck:

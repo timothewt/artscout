@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +9,8 @@ from backend.api import endpoints
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Database is initialized by the entrypoint script before this runs
+    create_db_and_tables()
+    create_fts5_table()
     yield
 
 
@@ -20,8 +22,11 @@ origins = [
     "http://localhost:5173",
     "http://localhost:3000",
     "https://artscout.online",
-    "https://*.cfargotunnel.com",  # Cloudflare tunnel domains
 ]
+tunnel_url = os.getenv("TUNNEL_URL")
+if tunnel_url:
+    origins.append(tunnel_url)
+
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,0 +1,44 @@
+# Data files - these are mounted as volumes
+data/
+database.sqlite
+
+# Development files
+.git
+.gitignore
+*.md
+README.md
+CLAUDE.md
+CLAUDE.local.md
+
+# Frontend node modules and build artifacts
+src/frontend/node_modules
+src/frontend/dist
+src/frontend/.env*
+
+# Backend Python cache
+src/backend/__pycache__
+src/backend/.pytest_cache
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.Python
+*.so
+
+# IDE files
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/

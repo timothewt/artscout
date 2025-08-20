@@ -31,7 +31,7 @@ export const DetailView = ({
               <div className="flex items-center justify-center p-4 lg:p-6 min-h-[250px]">
                 <img
                   src={artwork.image_path}
-                  alt={artwork.title}
+                  alt={`${artwork.title} by ${artwork.artist}${artwork.year ? ` (${artwork.year})` : ""}${artwork.genre ? ` - ${artwork.genre} artwork` : ""}`}
                   className="max-w-full h-auto object-contain shadow-2xl rounded-lg transition-transform duration-300 hover:scale-105 max-h-[60vh] lg:max-h-[70vh]"
                   loading="eager"
                   decoding="async"
@@ -52,9 +52,9 @@ export const DetailView = ({
               <h1 className="text-4xl font-bold mb-4 bg-gradient-to-r from-[#3e185f] to-[#5b2c87] bg-clip-text text-transparent">
                 {artwork.title}
               </h1>
-              <p className="text-2xl text-gray-600 mb-6 font-medium">
-                {artwork.artist}
-              </p>
+              <h2 className="text-2xl text-gray-600 mb-6 font-medium">
+                by {artwork.artist}
+              </h2>
             </div>
 
             <div className="space-y-4 mb-8">

@@ -1,0 +1,30 @@
+{
+  "name": "ArtScout - Discover Artworks",
+  "short_name": "ArtScout",
+  "description": "Discover extraordinary artworks with AI-powered recommendations",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f1ff",
+  "theme_color": "#3e185f",
+  "orientation": "portrait-primary",
+  "categories": ["entertainment", "lifestyle", "education"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/logo-small.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "ArtScout banner"
+    }
+  ]
+}

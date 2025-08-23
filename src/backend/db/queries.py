@@ -20,8 +20,8 @@ def get_artworks_by_emb_idx(session: Session, indices: list[int]) -> Sequence[Ar
     return session.execute(statement).scalars().all()
 
 
-def search_artworks_by_title(session: Session, query: str, k: int = 10, page: int = 0) -> Sequence[Artwork]:
-    statement = text(
+def search_artworks_by_title(session: Session, query: str, k: int = 10, page: int = 0) -> tuple[Sequence[Artwork], int]:
+    statement_ids = text(
         """
         SELECT a.* FROM artwork_titles
         JOIN artworks a ON a.id = artwork_titles.rowid
@@ -30,15 +30,25 @@ def search_artworks_by_title(session: Session, query: str, k: int = 10, page: in
         LIMIT :limit OFFSET :offset
         """
     )
-    result = session.execute(statement, {"query": query, "limit": k, "offset": page * k})
-    ids = [row.id for row in result]
-    return get_artworks_by_ids(session, ids)
+    result_ids = session.execute(statement_ids, {"query": query, "limit": k, "offset": page * k})
+    ids = [row.id for row in result_ids]
+    statement_num = text(
+        """
+        SELECT count(*) FROM artwork_titles
+        JOIN artworks a ON a.id = artwork_titles.rowid
+        WHERE artwork_titles MATCH :query
+        """
+    )
+    result_num = session.execute(statement_num, {"query": query}).scalar_one()
+    return get_artworks_by_ids(session, ids), result_num
 
 
-def get_artworks_by_random(session: Session, k: int = 10) -> Sequence[Artwork]:
+def get_artworks_by_random(session: Session, k: int = 10) -> tuple[Sequence[Artwork], int]:
     min_id, max_id = session.query(func.min(Artwork.id), func.max(Artwork.id)).first()
+    if max_id is None:
+        return [], 0
     random_ids = [random.randint(min_id, max_id) for _ in range(k * 3)]
-    return session.query(Artwork).filter(Artwork.id.in_(random_ids)).limit(k).all()
+    return session.query(Artwork).filter(Artwork.id.in_(random_ids)).limit(k).all(), k
 
 
 def add_to_artworks_likes_by_id(session: Session, artwork_id: int, value: int) -> None:

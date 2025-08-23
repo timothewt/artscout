@@ -144,5 +144,5 @@ def load_embeddings_matrix() -> torch.Tensor:
     FileNotFoundError
         If the embedding matrix is not found at the correct path.
     """
-    matrix = torch.load(EMBEDDINGS_MATRIX_PATH, map_location="cpu")
+    matrix = torch.load(EMBEDDINGS_MATRIX_PATH, map_location="cpu").half()
     return matrix

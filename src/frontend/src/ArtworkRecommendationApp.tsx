@@ -11,7 +11,10 @@ import {
   Footer,
   SEOHead,
 } from "./components";
-import { useArtworkManager } from "./hooks/useArtworkManager";
+import {
+  NUM_ITEMS_PER_PAGE,
+  useArtworkManager,
+} from "./hooks/useArtworkManager";
 import type { Artwork } from "./types/artwork";
 
 // Main App Component
@@ -63,6 +66,7 @@ export default function ArtworkRecommendationApp() {
     searchQuery,
     setSearchQuery,
     searchResults,
+    numSearchResults,
     selectedArtworks,
     recommendations,
     likedArtworks,
@@ -108,6 +112,9 @@ export default function ArtworkRecommendationApp() {
       );
     }
   };
+
+  const isNextDisabled =
+    (currentPage + 1) * NUM_ITEMS_PER_PAGE >= numSearchResults;
 
   if (currentView === "detail" && selectedArtwork) {
     const isInCollection = selectedArtworks.some(
@@ -180,7 +187,10 @@ export default function ArtworkRecommendationApp() {
             <div className="mb-12">
               <SearchBar
                 value={searchQuery}
-                onChange={setSearchQuery}
+                onChange={(value) => {
+                  setCurrentPage(0); // go back to page 0 where search query changes
+                  setSearchQuery(value);
+                }}
                 onFeelingLucky={onFeelingLucky}
               />
             </div>
@@ -230,8 +240,8 @@ export default function ArtworkRecommendationApp() {
 
                   <button
                     onClick={() => setCurrentPage((prev) => prev + 1)}
-                    disabled={searchResults.length != 12}
-                    className={`px-4 py-2 bg-white rounded-xl shadow hover:bg-[#e9e5ff] disabled:opacity-50 ${searchResults.length != 12 ? `text-gray-200` : `text-gray-700`}`}
+                    disabled={isNextDisabled}
+                    className={`px-4 py-2 bg-white rounded-xl shadow hover:bg-[#e9e5ff] disabled:opacity-50 ${isNextDisabled ? `text-gray-200` : `text-gray-700`}`}
                   >
                     Next →
                   </button>

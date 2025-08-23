@@ -29,15 +29,17 @@ export const ArtworkCard = ({
 
   return (
     <div
-      className={`group relative bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg hover:shadow-2xl transition-transform duration-300 will-change-transform overflow-hidden border border-white/40 hover:border-[#7c3aed]/70 hover:-translate-y-2 ${compact ? "h-auto" : ""}`}
+      className={`group relative bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg hover:shadow-2xl transition-transform duration-300 will-change-transform overflow-hidden border border-white/40 hover:border-[#7c3aed]/70 hover:-translate-y-2 ${compact ? "h-auto" : ""} ${isTouchDevice ? "shadow-md border-gray-200" : ""}`}
     >
-      <div className="absolute inset-0 bg-gradient-to-br from-[#3e185f]/10 via-transparent to-[#7c3aed]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
+      {!isTouchDevice && (
+        <div className="absolute inset-0 bg-gradient-to-br from-[#3e185f]/10 via-transparent to-[#7c3aed]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
+      )}
 
       <div className="relative overflow-hidden rounded-t-2xl">
         <img
           src={artwork.image_path}
           alt={artwork.title}
-          className={`w-full ${cardSizes[size]} object-cover transition-transform duration-300 will-change-transform group-hover:scale-105`}
+          className={`w-full ${cardSizes[size]} object-cover ${!isTouchDevice ? "transition-transform duration-300 will-change-transform group-hover:scale-105" : ""}`}
           loading="lazy"
           decoding="async"
           onError={(e) => {

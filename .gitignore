@@ -116,7 +116,6 @@ wandb/
 data/
 datasets/
 *.csv
-*.json
 *.parquet
 
 # === Security & Secrets ===
@@ -132,3 +131,5 @@ config/secrets.yml
 tmp/
 temp/
 *.log
+
+og-image-generator.html

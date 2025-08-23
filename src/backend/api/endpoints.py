@@ -1,12 +1,11 @@
-from operator import add
 from fastapi import APIRouter, HTTPException, Query, Request
 from backend.db import (
     get_session,
     get_artwork_by_id,
     search_artworks_by_title,
     add_to_artworks_likes_by_id,
+    get_artworks_by_random,
 )
-from backend.db.queries import get_artworks_by_random
 from backend.models import ArtworkRead, RecommendationRequest
 from backend.services import get_recommendations
 
@@ -19,10 +18,10 @@ def health_check():
     return {"status": "healthy"}
 
 
-@router.get("/artworks/random", response_model=list[ArtworkRead])
+@router.get("/artworks/random", response_model=dict[str, list[ArtworkRead] | int])
 def get_random_artworks(request: Request, k: int = Query(10, gt=0, le=100)):
     with get_session() as session:
-        artworks = get_artworks_by_random(session, k)
+        artworks, num_artworks = get_artworks_by_random(session, k)
 
         base_url = str(request.base_url)
 
@@ -30,10 +29,10 @@ def get_random_artworks(request: Request, k: int = Query(10, gt=0, le=100)):
             if art.image_path.startswith("./data/"):
                 art.image_path = base_url + art.image_path.replace("./data/", "media/", 1)
 
-        return artworks
+        return {"artworks": artworks, "num_artworks": num_artworks}
 
 
-@router.get("/artworks", response_model=list[ArtworkRead])
+@router.get("/artworks", response_model=dict[str, list[ArtworkRead] | int])
 def get_artworks(
     request: Request,
     q: str = Query(..., min_length=1),
@@ -41,7 +40,7 @@ def get_artworks(
     page: int = Query(0, ge=0, le=100),
 ):
     with get_session() as session:
-        artworks = search_artworks_by_title(session, q, k, page)
+        artworks, num_artworks = search_artworks_by_title(session, q, k, page)
 
         base_url = str(request.base_url)
 
@@ -49,7 +48,7 @@ def get_artworks(
             if art.image_path.startswith("./data/"):
                 art.image_path = base_url + art.image_path.replace("./data/", "media/", 1)
 
-        return artworks
+        return {"artworks": artworks, "num_artworks": num_artworks}
 
 
 @router.post("/artworks/recommendations", response_model=list[ArtworkRead])

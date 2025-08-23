@@ -31,6 +31,8 @@ html, body {
   padding: 0;
   height: 100%;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
 }
 
 #root {
@@ -65,6 +67,59 @@ html, body {
   display: none;
 }
 
+/* Mobile optimizations - targeted fixes only */
+@media (max-width: 768px) {
+  /* Only remove heavy backdrop blur from cards/sidebar */
+  .backdrop-blur-lg, .backdrop-blur-2xl {
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+  }
+
+  /* Keep light backdrop blur for buttons */
+  .backdrop-blur-sm {
+    backdrop-filter: blur(2px) !important;
+  }
+
+  /* Only remove card hover animations that cause scroll lag */
+  .group:hover .group-hover\:scale-105 {
+    transform: none !important;
+  }
+  
+  .hover\:-translate-y-2:hover {
+    transform: none !important;
+  }
+
+  /* Remove background blur but keep some opacity for visual appeal */
+  .blur-\[140px\], .blur-\[120px\], .blur-\[100px\] {
+    filter: blur(20px) !important;
+    opacity: 0.4 !important;
+  }
+
+  .blur-\[80px\], .blur-\[60px\] {
+    filter: blur(10px) !important;
+    opacity: 0.5 !important;
+  }
+
+  /* Disable background animations only */
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  /* Optimize sidebar performance on mobile */
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  /* Faster sidebar transitions on mobile */
+  .transition-transform {
+    transition: transform 0.25s ease-out !important;
+  }
+}
+
+/* Hardware acceleration */
+.will-change-transform {
+  transform: translate3d(0, 0, 0);
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {

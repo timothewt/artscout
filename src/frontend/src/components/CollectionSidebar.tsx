@@ -16,25 +16,28 @@ export const CollectionSidebar = ({
 }: CollectionSidebarProps) => {
   return (
     <>
-      <button
-        onClick={onToggle}
-        className="lg:hidden fixed top-6 left-6 z-50 bg-white/90 backdrop-blur-lg p-3 rounded-xl shadow-lg border border-white/40 hover:shadow-xl transition-all duration-300 focus:ring-2 focus:ring-[#7c3aed] focus:outline-none"
-        aria-label={`${isOpen ? "Close" : "Open"} collection sidebar`}
-      >
-        <Menu size={20} className="text-gray-700" />
-      </button>
+      {!isOpen && (
+        <button
+          onClick={onToggle}
+          className="lg:hidden fixed top-6 left-6 z-50 bg-white/90 backdrop-blur-lg p-3 rounded-xl shadow-lg border border-white/40 hover:shadow-xl transition-all duration-300 focus:ring-2 focus:ring-[#7c3aed] focus:outline-none"
+          aria-label="Open collection sidebar"
+        >
+          <Menu size={20} className="text-gray-700" />
+        </button>
+      )}
 
       {isOpen && (
         <div
-          className="lg:hidden fixed inset-0 bg-black/20 backdrop-blur-sm z-30"
+          className="lg:hidden fixed inset-0 bg-black/20 z-30"
           onClick={onToggle}
         />
       )}
 
       <div
-        className={`fixed left-0 top-0 h-full w-80 lg:w-96 bg-white/80 backdrop-blur-2xl border-r border-white/30 shadow-2xl z-40 transform transition-all duration-500 ease-in-out will-change-transform will-change-opacity ${
-          isOpen ? "translate-x-0 opacity-100" : "-translate-x-full opacity-0"
-        } lg:translate-x-0 lg:opacity-100 bg-gradient-to-br from-white/80 to-[#f3f1ff]/70`}
+        className={`fixed left-0 top-0 h-full w-80 lg:w-96 bg-white border-r border-gray-200 shadow-xl z-40 transform transition-transform duration-300 ease-out will-change-transform ${
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        } lg:translate-x-0`}
+        style={{ backgroundColor: "rgba(255, 255, 255, 0.98)" }}
       >
         <div className="h-full flex flex-col">
           <div className="p-6 border-b border-white/40">
@@ -68,7 +71,8 @@ export const CollectionSidebar = ({
                 )}
                 <button
                   onClick={onToggle}
-                  className="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors focus:ring-2 focus:ring-[#7c3aed] focus:outline-none"
+                  aria-label="Close collection sidebar"
                 >
                   <X size={20} className="text-gray-500" />
                 </button>
@@ -89,10 +93,10 @@ export const CollectionSidebar = ({
           </div>
 
           <div
-            className="flex-1 overflow-y-auto p-4"
+            className="flex-1 overflow-y-auto p-4 scrollbar-hide"
             style={{
-              scrollbarWidth: "thin",
-              scrollbarColor: "#3e185f transparent",
+              WebkitOverflowScrolling: "touch",
+              overscrollBehavior: "contain",
             }}
           >
             {selectedArtworks.length === 0 ? (

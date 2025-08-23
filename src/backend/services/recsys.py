@@ -64,7 +64,11 @@ def _get_recommendation_idxs(idxs: torch.Tensor, embeddings: torch.Tensor, k: in
     if idxs.size(0) >= embeddings.size(0):
         raise ValueError("Too many user selected indices.")
     k = min(embeddings.size(0), k)
-    user_profile = embeddings[idxs].mean(dim=0)
-    similarities = user_profile @ embeddings.T
-    similarities[idxs] = -torch.inf
-    return torch.topk(similarities, k).indices
+
+    with torch.no_grad():
+        user_profile = embeddings[idxs].mean(dim=0)
+        similarities = torch.mv(embeddings, user_profile)
+        similarities[idxs] = -torch.inf
+        result_indices = torch.topk(similarities, k).indices.clone()
+
+        return result_indices

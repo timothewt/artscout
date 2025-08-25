@@ -6,6 +6,7 @@ from backend.db import (
     add_to_artworks_likes_by_id,
     get_artworks_by_random,
 )
+from backend.db.queries import get_artworks_by_ids
 from backend.models import ArtworkRead, RecommendationRequest
 from backend.services import get_recommendations
 
@@ -35,12 +36,18 @@ def get_random_artworks(request: Request, k: int = Query(10, gt=0, le=100)):
 @router.get("/artworks", response_model=dict[str, list[ArtworkRead] | int])
 def get_artworks(
     request: Request,
-    q: str = Query(..., min_length=1),
+    q: str = Query(None, min_length=1),
+    ids: list[int] = Query(None),
     k: int = Query(10, gt=0, le=100),
     page: int = Query(0, ge=0, le=100),
 ):
     with get_session() as session:
-        artworks, num_artworks = search_artworks_by_title(session, q, k, page)
+        if q is not None:
+            artworks, num_artworks = search_artworks_by_title(session, q, k, page)
+        elif ids:
+            artworks, num_artworks = get_artworks_by_ids(session, ids, k, page)
+        else:
+            raise HTTPException(status_code=400, detail="Either 'q' or 'ids' parameter is required")
 
         base_url = str(request.base_url)
 

@@ -1,7 +1,7 @@
 import random
 from typing import Sequence
 from sqlalchemy.orm import Session
-from sqlalchemy import Row, func, select, text, update
+from sqlalchemy import func, select, text, update
 from backend.models import Artwork
 
 
@@ -10,9 +10,15 @@ def get_artwork_by_id(session: Session, artwork_id: int) -> Artwork | None:
     return session.execute(statement).scalars().first()
 
 
-def get_artworks_by_ids(session: Session, ids: list[int]) -> Sequence[Artwork]:
+def get_artworks_by_ids(
+    session: Session, ids: list[int], k: int | None = None, page: int = 0
+) -> tuple[Sequence[Artwork], int]:
     statement = select(Artwork).where(Artwork.id.in_(ids))
-    return session.execute(statement).scalars().all()
+    if k is not None:
+        statement = statement.offset(page * k).limit(k)
+
+    count_statement = select(func.count()).select_from(Artwork).where(Artwork.id.in_(ids))
+    return session.execute(statement).scalars().all(), session.execute(count_statement).scalar_one()
 
 
 def get_artworks_by_emb_idx(session: Session, indices: list[int]) -> Sequence[Artwork]:
@@ -40,7 +46,7 @@ def search_artworks_by_title(session: Session, query: str, k: int = 10, page: in
         """
     )
     result_num = session.execute(statement_num, {"query": query}).scalar_one()
-    return get_artworks_by_ids(session, ids), result_num
+    return get_artworks_by_ids(session, ids)[0], result_num
 
 
 def get_artworks_by_random(session: Session, k: int = 10) -> tuple[Sequence[Artwork], int]:

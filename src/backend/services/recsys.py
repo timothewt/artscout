@@ -33,7 +33,7 @@ def get_recommendations(ids: list[int], k: int = 10) -> Sequence[Artwork]:
         raise ValueError("You must provide at least one artwork ID.")
 
     with get_session() as session:
-        artworks = get_artworks_by_ids(session, ids)
+        artworks, _ = get_artworks_by_ids(session, ids)
         if not artworks:
             raise LookupError(f"No artworks found with the given IDs: {ids}.")
 

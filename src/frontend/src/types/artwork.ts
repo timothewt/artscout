@@ -29,6 +29,7 @@ export interface CollectionSidebarProps {
   onView: (artwork: Artwork) => void;
   likedArtworks: Set<string>;
   onGetRecommendations: () => void;
+  onGetLikedArtworks: () => void;
   onClearCollection: () => void;
   loading: boolean;
   isOpen: boolean;

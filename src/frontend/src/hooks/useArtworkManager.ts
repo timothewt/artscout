@@ -49,6 +49,8 @@ const saveLikedArtworks = (likedArtworks: Set<string>) => {
   }
 };
 
+type ViewMode = "search" | "liked";
+
 export const useArtworkManager = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Artwork[]>([]);
@@ -59,6 +61,7 @@ export const useArtworkManager = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
+  const [viewMode, setViewMode] = useState<ViewMode>("search");
 
   const searchArtworks = useCallback(
     async (query: string, page: number = 0) => {
@@ -66,14 +69,20 @@ export const useArtworkManager = () => {
         setSearchResults([]);
         setNumSearchResults(0);
         setCurrentPage(0);
+        setViewMode("search");
         return;
       }
 
       setLoading(true);
       try {
-        const data = await artworkService.search(query, page);
+        const data = await artworkService.search(
+          query,
+          NUM_ITEMS_PER_PAGE,
+          page,
+        );
         setSearchResults(data.artworks);
         setNumSearchResults(data.num_artworks);
+        setViewMode("search");
         setError("");
       } catch (error) {
         console.error("Search failed:", error);
@@ -86,13 +95,54 @@ export const useArtworkManager = () => {
     [],
   );
 
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      searchArtworks(searchQuery, currentPage);
-    }, 300);
+  const getLikedArtworks = useCallback(
+    async (page: number = 0) => {
+      if (likedArtworks.size === 0) {
+        setSearchQuery("");
+        setSearchResults([]);
+        setCurrentPage(0);
+        setViewMode("search");
+        return;
+      }
 
-    return () => clearTimeout(timeoutId);
-  }, [searchQuery, currentPage, searchArtworks]);
+      setLoading(true);
+      try {
+        const data = await artworkService.getArtworksByIds(
+          likedArtworks,
+          NUM_ITEMS_PER_PAGE,
+          page,
+        );
+        setSearchResults(data.artworks);
+        setNumSearchResults(data.num_artworks);
+        setViewMode("liked");
+        setSearchQuery("");
+        setError("");
+      } catch (error) {
+        console.error("Search failed:", error);
+        setError("Failed to search artworks");
+        setSearchResults([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [likedArtworks],
+  );
+
+  useEffect(() => {
+    if (viewMode === "search" && searchQuery.trim()) {
+      const timeoutId = setTimeout(() => {
+        searchArtworks(searchQuery, currentPage);
+      }, 300);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [searchQuery, currentPage, searchArtworks, viewMode]);
+
+  useEffect(() => {
+    if (viewMode === "liked") {
+      getLikedArtworks(currentPage);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, viewMode]);
 
   const toggleLike = async (artworkId: string, isCurrentlyLiked: boolean) => {
     try {
@@ -175,6 +225,7 @@ export const useArtworkManager = () => {
       setSearchResults(data.artworks);
       setNumSearchResults(data.num_artworks);
       setCurrentPage(0);
+      setViewMode("search");
       setError("");
     } catch (error) {
       console.error("Random artworks failed:", error);
@@ -195,21 +246,6 @@ export const useArtworkManager = () => {
     setError("");
   };
 
-  const getLikedArtworks = (): LikedArtwork[] => {
-    try {
-      const saved = localStorage.getItem(LIKED_ARTWORKS_KEY);
-      if (saved) {
-        const data = JSON.parse(saved);
-        if (Array.isArray(data)) {
-          return data;
-        }
-      }
-    } catch (error) {
-      console.warn("Failed to get liked artworks:", error);
-    }
-    return [];
-  };
-
   return {
     searchQuery,
     setSearchQuery,
@@ -222,6 +258,7 @@ export const useArtworkManager = () => {
     error,
     toggleLike,
     getRecommendations,
+    getLikedArtworks,
     addToSelected,
     removeFromSelected,
     currentPage,
@@ -229,6 +266,7 @@ export const useArtworkManager = () => {
     onFeelingLucky,
     clearRecommendations,
     clearCollection,
-    getLikedArtworks,
+    viewMode,
+    setViewMode,
   };
 };

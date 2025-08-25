@@ -56,7 +56,7 @@ def test_get_recommendations_success(
 ):
     # Setup mocks
     mock_get_session.return_value.__enter__.return_value = MagicMock()
-    mock_get_by_ids.return_value = dummy_artworks
+    mock_get_by_ids.return_value = dummy_artworks, 1
     mock_load_embeddings.return_value = dummy_embedding_matrix
     # Let's say recommendation returns emb_idx 2
     mock_get_by_emb_idx.return_value = [dummy_artworks[1]]  # returning artwork with emb_idx=1 just for example
@@ -86,7 +86,7 @@ def test_get_recommendations_empty_ids():
 @patch("backend.services.recsys.get_artworks_by_ids")
 def test_get_recommendations_no_artworks(mock_get_by_ids, mock_get_session):
     mock_get_session.return_value.__enter__.return_value = MagicMock()
-    mock_get_by_ids.return_value = []
+    mock_get_by_ids.return_value = [], 0
 
     with pytest.raises(LookupError):
         get_recommendations([999])

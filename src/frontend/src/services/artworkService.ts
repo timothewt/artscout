@@ -2,10 +2,42 @@ const API_BASE =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
 
 export const artworkService = {
-  async search(query: string, page = 0) {
+  async search(query: string, num_items: number = 12, page: number = 0) {
     try {
       const response = await fetch(
-        `${API_BASE}/artworks?q=${encodeURIComponent(query)}&k=12&page=${page}`,
+        `${API_BASE}/artworks?q=${encodeURIComponent(query)}&k=${num_items}&page=${page}`,
+        {
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        },
+      );
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(`Search failed: ${response.status} - ${errorData}`);
+      }
+      return response.json();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+
+  async getArtworksByIds(
+    artworkIds: Set<string>,
+    num_items: number = 12,
+    page: number = 0,
+  ) {
+    try {
+      const queryIds = Array.from(artworkIds)
+        .reverse()
+        .map((id) => `ids=${encodeURIComponent(id)}`)
+        .join("&");
+      const response = await fetch(
+        `${API_BASE}/artworks?${queryIds}&k=${num_items}&page=${page}`,
         {
           headers: {
             Accept: "application/json",

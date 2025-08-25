@@ -70,10 +70,6 @@ format:react:
 test:python:
   stage: test
   extends: .test-pytest
-  cache:
-    key: pip-cache
-    paths:
-      - .cache/pip
 
 # Build stage jobs
 # ------------------------------------------------------------------------------

@@ -1,4 +1,12 @@
-import { Menu, X, Bookmark, Sparkles, Trash2, Images } from "lucide-react";
+import {
+  Menu,
+  X,
+  Bookmark,
+  Heart,
+  Sparkles,
+  Trash2,
+  Images,
+} from "lucide-react";
 import { ArtworkCard } from "./ArtworkCard";
 import type { CollectionSidebarProps } from "../types/artwork";
 
@@ -9,6 +17,7 @@ export const CollectionSidebar = ({
   onView,
   likedArtworks,
   onGetRecommendations,
+  onGetLikedArtworks,
   onClearCollection,
   loading,
   isOpen,
@@ -129,6 +138,16 @@ export const CollectionSidebar = ({
                 ))}
               </div>
             )}
+          </div>
+          <div className="p-4 border-b border-white/40">
+            <button
+              onClick={onGetLikedArtworks}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 border border-red-500 bg-white text-red-500 rounded-xl transition-colors hover:bg-gradient-to-r hover:from-red-600 hover:to-red-500 hover:text-white transition-all duration-300 disabled:from-gray-400 disabled:to-gray-500 shadow-lg font-medium focus:outline-none disabled:cursor-not-allowed"
+              aria-label="See liked artworks"
+            >
+              <Heart size={18} />
+              <span>See Liked Artworks</span>
+            </button>
           </div>
         </div>
       </div>

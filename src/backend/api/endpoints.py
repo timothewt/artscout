@@ -5,8 +5,8 @@ from backend.db import (
     search_artworks_by_title,
     add_to_artworks_likes_by_id,
     get_artworks_by_random,
+    get_artworks_by_ids,
 )
-from backend.db.queries import get_artworks_by_ids
 from backend.models import ArtworkRead, RecommendationRequest
 from backend.services import get_recommendations
 

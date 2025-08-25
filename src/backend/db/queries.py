@@ -1,7 +1,7 @@
 import random
 from typing import Sequence
 from sqlalchemy.orm import Session
-from sqlalchemy import func, select, text, update
+from sqlalchemy import func, select, text, update, case
 from backend.models import Artwork
 
 
@@ -13,12 +13,18 @@ def get_artwork_by_id(session: Session, artwork_id: int) -> Artwork | None:
 def get_artworks_by_ids(
     session: Session, ids: list[int], k: int | None = None, page: int = 0
 ) -> tuple[Sequence[Artwork], int]:
-    statement = select(Artwork).where(Artwork.id.in_(ids))
+    order_case = case({id_: index for index, id_ in enumerate(ids)}, value=Artwork.id)
+
+    statement = select(Artwork).where(Artwork.id.in_(ids)).order_by(order_case)
     if k is not None:
         statement = statement.offset(page * k).limit(k)
 
     count_statement = select(func.count()).select_from(Artwork).where(Artwork.id.in_(ids))
-    return session.execute(statement).scalars().all(), session.execute(count_statement).scalar_one()
+
+    return (
+        session.execute(statement).scalars().all(),
+        session.execute(count_statement).scalar_one(),
+    )
 
 
 def get_artworks_by_emb_idx(session: Session, indices: list[int]) -> Sequence[Artwork]:
@@ -58,6 +64,6 @@ def get_artworks_by_random(session: Session, k: int = 10) -> tuple[Sequence[Artw
 
 
 def add_to_artworks_likes_by_id(session: Session, artwork_id: int, value: int) -> None:
-    statement = update(Artwork).where(Artwork.id == artwork_id).values(likes=Artwork.likes + 1)
+    statement = update(Artwork).where(Artwork.id == artwork_id).values(likes=Artwork.likes + value)
     session.execute(statement)
     session.commit()

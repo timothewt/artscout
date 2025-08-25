@@ -74,6 +74,7 @@ export default function ArtworkRecommendationApp() {
     error,
     toggleLike,
     getRecommendations,
+    getLikedArtworks,
     addToSelected,
     removeFromSelected,
     currentPage,
@@ -81,6 +82,8 @@ export default function ArtworkRecommendationApp() {
     onFeelingLucky,
     clearRecommendations,
     clearCollection,
+    viewMode,
+    setViewMode,
   } = useArtworkManager();
 
   const viewArtworkDetail = (artwork: Artwork) => {
@@ -160,6 +163,10 @@ export default function ArtworkRecommendationApp() {
           onView={viewArtworkDetail}
           likedArtworks={likedArtworks}
           onGetRecommendations={getRecommendations}
+          onGetLikedArtworks={() => {
+            setCurrentPage(0);
+            getLikedArtworks(0);
+          }}
           onClearCollection={clearCollection}
           loading={loading}
           isOpen={sidebarOpen}
@@ -188,6 +195,7 @@ export default function ArtworkRecommendationApp() {
               <SearchBar
                 value={searchQuery}
                 onChange={(value) => {
+                  setViewMode("search");
                   setCurrentPage(0); // go back to page 0 where search query changes
                   setSearchQuery(value);
                 }}
@@ -212,8 +220,12 @@ export default function ArtworkRecommendationApp() {
               <>
                 <ArtworkGrid
                   artworks={searchResults}
-                  title="Search Results"
-                  subtitle=""
+                  title={
+                    viewMode === "liked" ? "Liked Artworks" : "Search Results"
+                  }
+                  subtitle={
+                    viewMode === "liked" ? "Your favorite artworks" : ""
+                  }
                   showAddButton={true}
                   onAdd={addToSelected}
                   onRemove={removeFromSelected}
@@ -225,9 +237,11 @@ export default function ArtworkRecommendationApp() {
 
                 <div className="flex justify-center items-center gap-4 mt-6">
                   <button
-                    onClick={() =>
-                      setCurrentPage((prev) => Math.max(prev - 1, 0))
-                    }
+                    onClick={() => {
+                      setCurrentPage((currentPage) =>
+                        Math.max(currentPage - 1, 0),
+                      );
+                    }}
                     disabled={currentPage === 0}
                     className={`px-4 py-2 bg-white rounded-xl shadow hover:bg-[#e9e5ff] disabled:opacity-50 ${currentPage === 0 ? `text-gray-200` : `text-gray-700`}`}
                   >
@@ -239,7 +253,9 @@ export default function ArtworkRecommendationApp() {
                   </span>
 
                   <button
-                    onClick={() => setCurrentPage((prev) => prev + 1)}
+                    onClick={() => {
+                      setCurrentPage((currentPage) => currentPage + 1);
+                    }}
                     disabled={isNextDisabled}
                     className={`px-4 py-2 bg-white rounded-xl shadow hover:bg-[#e9e5ff] disabled:opacity-50 ${isNextDisabled ? `text-gray-200` : `text-gray-700`}`}
                   >

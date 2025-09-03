@@ -13,6 +13,8 @@ def get_artwork_by_id(session: Session, artwork_id: int) -> Artwork | None:
 def get_artworks_by_ids(
     session: Session, ids: list[int], k: int | None = None, page: int = 0
 ) -> tuple[Sequence[Artwork], int]:
+    if not ids:
+        return [], 0
     order_case = case({id_: index for index, id_ in enumerate(ids)}, value=Artwork.id)
 
     statement = select(Artwork).where(Artwork.id.in_(ids)).order_by(order_case)

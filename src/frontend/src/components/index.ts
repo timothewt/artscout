@@ -6,4 +6,5 @@ export { LoadingSpinner } from "./LoadingSpinner";
 export { AnimatedBackground } from "./AnimatedBackground";
 export { Footer } from "./Footer";
 export { DetailView } from "./DetailView";
+export { ReportModal } from "./ReportModal";
 export { default as SEOHead } from "./SEOHead";

@@ -145,4 +145,60 @@ export const artworkService = {
       throw error;
     }
   },
+
+  async fetchReportReasons() {
+    try {
+      const response = await fetch(`${API_BASE}/report-reasons`, {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(
+          `Failed to fetch report reasons: ${response.status} - ${errorData}`,
+        );
+      }
+      return response.json();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+
+  async reportArtwork(
+    artworkId: string,
+    reasonId: number,
+    description?: string,
+  ) {
+    try {
+      const response = await fetch(`${API_BASE}/reports`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          artwork_id: parseInt(artworkId),
+          reason_id: reasonId,
+          description: description || "",
+        }),
+      });
+      if (!response.ok) {
+        const errorData = await response.text();
+        throw new Error(
+          `Failed to report artwork: ${response.status} - ${errorData}`,
+        );
+      }
+      return response.json();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
 };

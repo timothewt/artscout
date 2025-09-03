@@ -2,7 +2,7 @@ import random
 from typing import Sequence
 from sqlalchemy.orm import Session
 from sqlalchemy import func, select, text, update, case
-from backend.models import Artwork
+from backend.models import Artwork, Report, ReportReason
 
 
 def get_artwork_by_id(session: Session, artwork_id: int) -> Artwork | None:
@@ -67,3 +67,33 @@ def add_to_artworks_likes_by_id(session: Session, artwork_id: int, value: int) -
     statement = update(Artwork).where(Artwork.id == artwork_id).values(likes=Artwork.likes + value)
     session.execute(statement)
     session.commit()
+
+
+def get_report_reasons(session: Session) -> Sequence[ReportReason]:
+    statement = select(ReportReason).where(ReportReason.is_active).order_by(ReportReason.id)
+    return session.execute(statement).scalars().all()
+
+
+def get_report_reason_by_id(session: Session, reason_id: int) -> ReportReason | None:
+    statement = select(ReportReason).where(ReportReason.id == reason_id, ReportReason.is_active)
+    return session.execute(statement).scalars().first()
+
+
+def create_report(session: Session, artwork_id: int, reason_id: int, description: str = "") -> Report:
+    report = Report(artwork_id=artwork_id, reason_id=reason_id, description=description)
+    session.add(report)
+    session.commit()
+    session.refresh(report)
+    return report
+
+
+def get_report_by_id(session: Session, report_id: int) -> Report | None:
+    statement = select(Report).where(Report.id == report_id)
+    return session.execute(statement).scalars().first()
+
+
+def update_report_status(session: Session, report_id: int, status: str) -> Report | None:
+    statement = update(Report).where(Report.id == report_id).values(status=status)
+    session.execute(statement)
+    session.commit()
+    return get_report_by_id(session, report_id)

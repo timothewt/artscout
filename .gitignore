@@ -103,7 +103,6 @@ Thumbs.db
 *.ipynb
 
 # === Machine Learning / AI ===
-models/
 checkpoints/
 weights/
 *.h5

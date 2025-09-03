@@ -20,6 +20,7 @@ export interface ArtworkCardProps {
   isLiked?: boolean;
   compact?: boolean;
   isInCollection?: boolean;
+  isLiking?: boolean;
 }
 
 export interface CollectionSidebarProps {
@@ -34,6 +35,7 @@ export interface CollectionSidebarProps {
   loading: boolean;
   isOpen: boolean;
   onToggle: () => void;
+  likingArtworks?: Set<string>;
 }
 
 export interface SearchBarProps {
@@ -54,6 +56,7 @@ export interface ArtworkGridProps {
   onView: (artwork: Artwork) => void;
   likedArtworks?: Set<string>;
   selectedArtworks?: Artwork[];
+  likingArtworks?: Set<string>;
 }
 
 export interface DetailViewProps {
@@ -65,6 +68,7 @@ export interface DetailViewProps {
   onReport: (artworkId: string) => void;
   isLiked?: boolean;
   isInCollection?: boolean;
+  isLiking?: boolean;
 }
 
 export interface LoadingSpinnerProps {

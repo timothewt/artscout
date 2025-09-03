@@ -12,6 +12,7 @@ export const DetailView = ({
   onReport,
   isLiked = false,
   isInCollection = false,
+  isLiking = false,
 }: DetailViewProps) => (
   <div className="min-h-screen bg-gradient-to-br from-[#f3f1ff] via-[#e9e5ff] to-orange-50 relative overflow-hidden flex flex-col">
     <AnimatedBackground />
@@ -86,7 +87,8 @@ export const DetailView = ({
               <div className="flex gap-3">
                 <button
                   onClick={() => onToggleLike(artwork.id, isLiked)}
-                  className={`flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 font-bold flex-1 ${
+                  disabled={isLiking}
+                  className={`flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 font-bold flex-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${
                     isLiked
                       ? "bg-red-500 hover:bg-red-600 text-white"
                       : "bg-white border-2 border-red-200 text-red-500 hover:bg-red-50"
@@ -94,7 +96,7 @@ export const DetailView = ({
                 >
                   <Heart size={24} className={isLiked ? "fill-current" : ""} />
                   <span>
-                    {isLiked ? "Unlike" : "Like"} ({artwork.likes})
+                    {isLiking ? "Processing..." : isLiked ? "Unlike" : "Like"} ({artwork.likes})
                   </span>
                 </button>
 

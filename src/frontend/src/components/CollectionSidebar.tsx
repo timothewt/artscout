@@ -22,6 +22,7 @@ export const CollectionSidebar = ({
   loading,
   isOpen,
   onToggle,
+  likingArtworks = new Set(),
 }: CollectionSidebarProps) => {
   return (
     <>
@@ -134,6 +135,7 @@ export const CollectionSidebar = ({
                     isLiked={likedArtworks.has(artwork.id)}
                     size="small"
                     compact={true}
+                    isLiking={likingArtworks.has(artwork.id)}
                   />
                 ))}
               </div>

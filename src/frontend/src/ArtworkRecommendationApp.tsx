@@ -27,6 +27,7 @@ export default function ArtworkRecommendationApp() {
   const [reportReasons, setReportReasons] = useState<ReportReason[]>([]);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [artworkToReport, setArtworkToReport] = useState<string | null>(null);
+  const [likingArtworks, setLikingArtworks] = useState<Set<string>>(new Set());
 
   // Handle browser back/forward navigation
   useEffect(() => {
@@ -103,6 +104,9 @@ export default function ArtworkRecommendationApp() {
     clearCollection,
     viewMode,
     setViewMode,
+    setSearchResults,
+    setRecommendations,
+    setSelectedArtworks,
   } = useArtworkManager();
 
   const viewArtworkDetail = (artwork: Artwork) => {
@@ -122,16 +126,36 @@ export default function ArtworkRecommendationApp() {
   };
 
   const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
-    await toggleLike(artworkId, isLiked);
-    if (selectedArtwork && selectedArtwork.id === artworkId) {
-      setSelectedArtwork((prev) =>
-        prev
-          ? {
-              ...prev,
-              likes: isLiked ? prev.likes - 1 : prev.likes + 1,
-            }
-          : null,
-      );
+    // Prevent action if already processing this artwork
+    if (likingArtworks.has(artworkId)) return;
+    
+    // Add artwork to liking set to show loading state
+    setLikingArtworks(prev => new Set([...prev, artworkId]));
+    
+    try {
+      // Use the original toggleLike function which handles all state updates properly
+      await toggleLike(artworkId, isLiked);
+      
+      // Update the selected artwork for detail view (toggleLike doesn't handle this)
+      if (selectedArtwork && selectedArtwork.id === artworkId) {
+        setSelectedArtwork((prev) =>
+          prev
+            ? {
+                ...prev,
+                likes: isLiked ? prev.likes - 1 : prev.likes + 1,
+              }
+            : null,
+        );
+      }
+    } catch (error) {
+      console.error("Failed to toggle like:", error);
+    } finally {
+      // Remove artwork from liking set
+      setLikingArtworks(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(artworkId);
+        return newSet;
+      });
     }
   };
 
@@ -197,6 +221,7 @@ export default function ArtworkRecommendationApp() {
           onRemove={removeFromSelected}
           isLiked={likedArtworks.has(selectedArtwork.id)}
           isInCollection={isInCollection}
+          isLiking={likingArtworks.has(selectedArtwork.id)}
         />
 
         {reportModalOpen && (
@@ -241,6 +266,7 @@ export default function ArtworkRecommendationApp() {
           loading={loading}
           isOpen={sidebarOpen}
           onToggle={() => setSidebarOpen(!sidebarOpen)}
+          likingArtworks={likingArtworks}
         />
 
         {/* Main Content */}
@@ -303,6 +329,7 @@ export default function ArtworkRecommendationApp() {
                   onView={viewArtworkDetail}
                   likedArtworks={likedArtworks}
                   selectedArtworks={selectedArtworks}
+                  likingArtworks={likingArtworks}
                 />
 
                 <div className="flex justify-center items-center gap-4 mt-6">
@@ -376,6 +403,7 @@ export default function ArtworkRecommendationApp() {
                         onView={viewArtworkDetail}
                         isLiked={likedArtworks.has(artwork.id)}
                         isInCollection={isInCollection}
+                        isLiking={likingArtworks.has(artwork.id)}
                       />
                     );
                   })}

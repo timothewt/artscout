@@ -1,4 +1,4 @@
-import { ArrowLeft, Heart, Plus, X } from "lucide-react";
+import { ArrowLeft, Flag, Heart, Plus, X } from "lucide-react";
 import { AnimatedBackground } from "./AnimatedBackground";
 import { Footer } from "./Footer";
 import type { DetailViewProps } from "../types/artwork";
@@ -9,6 +9,7 @@ export const DetailView = ({
   onToggleLike,
   onAdd,
   onRemove,
+  onReport,
   isLiked = false,
   isInCollection = false,
 }: DetailViewProps) => (
@@ -82,19 +83,29 @@ export const DetailView = ({
             </div>
 
             <div className="flex flex-col gap-3">
-              <button
-                onClick={() => onToggleLike(artwork.id, isLiked)}
-                className={`flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 font-bold ${
-                  isLiked
-                    ? "bg-red-500 hover:bg-red-600 text-white"
-                    : "bg-white border-2 border-red-200 text-red-500 hover:bg-red-50"
-                }`}
-              >
-                <Heart size={24} className={isLiked ? "fill-current" : ""} />
-                <span>
-                  {isLiked ? "Unlike" : "Like"} ({artwork.likes})
-                </span>
-              </button>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => onToggleLike(artwork.id, isLiked)}
+                  className={`flex items-center justify-center gap-3 px-6 py-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 font-bold flex-1 ${
+                    isLiked
+                      ? "bg-red-500 hover:bg-red-600 text-white"
+                      : "bg-white border-2 border-red-200 text-red-500 hover:bg-red-50"
+                  }`}
+                >
+                  <Heart size={24} className={isLiked ? "fill-current" : ""} />
+                  <span>
+                    {isLiked ? "Unlike" : "Like"} ({artwork.likes})
+                  </span>
+                </button>
+
+                <button
+                  onClick={() => onReport(artwork.id)}
+                  className="flex items-center justify-center px-3 py-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 bg-white border-2 border-orange-200 text-orange-600 hover:bg-orange-50"
+                  title="Report"
+                >
+                  <Flag size={20} />
+                </button>
+              </div>
 
               <button
                 onClick={() =>

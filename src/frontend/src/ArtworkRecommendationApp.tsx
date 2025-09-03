@@ -10,18 +10,23 @@ import {
   DetailView,
   Footer,
   SEOHead,
+  ReportModal,
 } from "./components";
 import {
   NUM_ITEMS_PER_PAGE,
   useArtworkManager,
 } from "./hooks/useArtworkManager";
-import type { Artwork } from "./types/artwork";
+import { artworkService } from "./services/artworkService";
+import type { Artwork, ReportReason } from "./types/artwork";
 
 // Main App Component
 export default function ArtworkRecommendationApp() {
   const [currentView, setCurrentView] = useState("main");
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [reportReasons, setReportReasons] = useState<ReportReason[]>([]);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [artworkToReport, setArtworkToReport] = useState<string | null>(null);
 
   // Handle browser back/forward navigation
   useEffect(() => {
@@ -60,6 +65,20 @@ export default function ArtworkRecommendationApp() {
     return () => {
       window.removeEventListener("popstate", handlePopState);
     };
+  }, []);
+
+  // Fetch report reasons when app loads
+  useEffect(() => {
+    const fetchReportReasons = async () => {
+      try {
+        const reasons = await artworkService.fetchReportReasons();
+        setReportReasons(reasons);
+      } catch (error) {
+        console.error("Failed to fetch report reasons:", error);
+      }
+    };
+
+    fetchReportReasons();
   }, []);
 
   const {
@@ -116,6 +135,39 @@ export default function ArtworkRecommendationApp() {
     }
   };
 
+  const handleReport = async (artworkId: string) => {
+    if (reportReasons.length === 0) {
+      console.error("Report reasons not loaded yet. Please try again.");
+      return;
+    }
+
+    setArtworkToReport(artworkId);
+    setReportModalOpen(true);
+  };
+
+  const handleReportSubmit = async (reasonId: number, description?: string) => {
+    if (!artworkToReport) return;
+
+    try {
+      await artworkService.reportArtwork(
+        artworkToReport,
+        reasonId,
+        description,
+      );
+      console.log(
+        "Artwork reported successfully. Thank you for your feedback.",
+      );
+    } catch (error) {
+      console.error("Failed to report artwork:", error);
+      throw error; // Re-throw so modal can handle the error
+    }
+  };
+
+  const handleReportModalClose = () => {
+    setReportModalOpen(false);
+    setArtworkToReport(null);
+  };
+
   const isNextDisabled =
     (currentPage + 1) * NUM_ITEMS_PER_PAGE >= numSearchResults;
 
@@ -139,12 +191,30 @@ export default function ArtworkRecommendationApp() {
             // Use browser's back navigation instead of replacing state
             window.history.back();
           }}
+          onReport={handleReport}
           onToggleLike={handleToggleLike}
           onAdd={addToSelected}
           onRemove={removeFromSelected}
           isLiked={likedArtworks.has(selectedArtwork.id)}
           isInCollection={isInCollection}
         />
+
+        {reportModalOpen && (
+          <ReportModal
+            onClose={handleReportModalClose}
+            onSubmit={handleReportSubmit}
+            reportReasons={reportReasons}
+            artworkTitle={
+              artworkToReport
+                ? [
+                    ...searchResults,
+                    ...recommendations,
+                    ...selectedArtworks,
+                  ].find((art) => art.id === artworkToReport)?.title
+                : undefined
+            }
+          />
+        )}
       </>
     );
   }

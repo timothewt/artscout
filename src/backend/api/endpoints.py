@@ -6,8 +6,13 @@ from backend.db import (
     add_to_artworks_likes_by_id,
     get_artworks_by_random,
     get_artworks_by_ids,
+    get_report_reasons,
+    get_report_reason_by_id,
+    create_report,
+    get_report_by_id,
+    update_report_status,
 )
-from backend.models import ArtworkRead, RecommendationRequest
+from backend.models import ArtworkRead, RecommendationRequest, ReportCreate, ReportRead, ReportUpdate, ReportReasonRead
 from backend.services import get_recommendations
 
 router = APIRouter()
@@ -108,3 +113,35 @@ def get_artwork(request: Request, artwork_id: int):
             artwork.image_path = str(request.base_url) + artwork.image_path.replace("./data/", "media/", 1)
 
         return artwork
+
+
+@router.get("/report-reasons", response_model=list[ReportReasonRead])
+def get_report_reason_list():
+    """Get all active report reasons."""
+    with get_session() as session:
+        reasons = get_report_reasons(session)
+        return reasons
+
+
+@router.post("/reports", response_model=ReportRead, status_code=201)
+def create_artwork_report(report_data: ReportCreate):
+    """Create a new report for an artwork."""
+    with get_session() as session:
+        # Verify artwork exists
+        artwork = get_artwork_by_id(session, report_data.artwork_id)
+        if not artwork:
+            raise HTTPException(status_code=404, detail="Artwork not found")
+
+        # Verify report reason exists and is active
+        reason = get_report_reason_by_id(session, report_data.reason_id)
+        if not reason:
+            raise HTTPException(status_code=404, detail="Report reason not found or inactive")
+
+        # Create the report
+        try:
+            report = create_report(
+                session, report_data.artwork_id, report_data.reason_id, report_data.description or ""
+            )
+            return report
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Failed to create report: {str(e)}")

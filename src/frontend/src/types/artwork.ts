@@ -62,6 +62,7 @@ export interface DetailViewProps {
   onToggleLike: (artworkId: string, isLiked: boolean) => void;
   onAdd: (artwork: Artwork) => void;
   onRemove: (artworkId: string) => void;
+  onReport: (artworkId: string) => void;
   isLiked?: boolean;
   isInCollection?: boolean;
 }
@@ -75,4 +76,26 @@ export interface StatsCardProps {
   label: string;
   value: number;
   color?: "purple" | "blue" | "green" | "orange";
+}
+
+export interface ReportReason {
+  id: number;
+  label: string;
+  code: string;
+  is_active: boolean;
+}
+
+export interface ReportCreate {
+  artwork_id: number;
+  reason_id: number;
+  description?: string;
+}
+
+export interface Report {
+  id: number;
+  artwork_id: number;
+  reason_id: number;
+  description?: string;
+  created_at: string;
+  status: "pending" | "reviewed" | "dismissed" | "action_taken";
 }

@@ -26,7 +26,7 @@ FROM nginx:alpine AS final
 # Copy built assets to nginx directory
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy custom nginx config if it exists
-COPY --from=builder /app/dist /app/dist
+# Copy custom nginx configuration for SPA routing
+COPY --from=builder /app/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80

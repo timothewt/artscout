@@ -12,4 +12,10 @@ from backend.db.queries import (
     create_report,
     get_report_by_id,
     update_report_status,
+    create_user_like,
+    remove_user_like,
+    create_recommendation,
+    create_recommendation_view,
+    create_recommendation_like,
+    create_recommendation_share,
 )

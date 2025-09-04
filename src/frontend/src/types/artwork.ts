@@ -21,6 +21,7 @@ export interface ArtworkCardProps {
   compact?: boolean;
   isInCollection?: boolean;
   isLiking?: boolean;
+  recommendationId?: number | null;
 }
 
 export interface CollectionSidebarProps {
@@ -57,6 +58,7 @@ export interface ArtworkGridProps {
   likedArtworks?: Set<string>;
   selectedArtworks?: Artwork[];
   likingArtworks?: Set<string>;
+  recommendationId?: number | null;
 }
 
 export interface DetailViewProps {
@@ -66,9 +68,12 @@ export interface DetailViewProps {
   onAdd: (artwork: Artwork) => void;
   onRemove: (artworkId: string) => void;
   onReport: (artworkId: string) => void;
+  onShare?: (artworkId: string, recommendationId?: number | null) => void;
   isLiked?: boolean;
   isInCollection?: boolean;
   isLiking?: boolean;
+  recommendationId?: number | null;
+  isSharing?: boolean;
 }
 
 export interface LoadingSpinnerProps {
@@ -124,6 +129,7 @@ export interface Report {
 export type ViewMode = "search" | "recommendations" | "liked";
 
 export interface ArtworkContextType {
+  userIdentifier: string;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   searchResults: Artwork[];
@@ -133,7 +139,11 @@ export interface ArtworkContextType {
   likedArtworks: Set<string>;
   loading: boolean;
   error: string;
-  toggleLike: (artworkId: string, isCurrentlyLiked: boolean) => Promise<void>;
+  toggleLike: (
+    artworkId: string,
+    isCurrentlyLiked: boolean,
+    recommendationId?: number | null,
+  ) => Promise<void>;
   getRecommendations: () => Promise<void>;
   getLikedArtworks: (page?: number) => Promise<void>;
   addToSelected: (artwork: Artwork) => void;
@@ -145,6 +155,7 @@ export interface ArtworkContextType {
   clearCollection: () => void;
   viewMode: ViewMode;
   setViewMode: (mode: ViewMode) => void;
+  currentRecommendationId: number | null;
 }
 
 export interface ArtworkProviderProps {

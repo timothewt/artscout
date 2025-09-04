@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { DetailView, SEOHead, ReportModal } from "../components";
-import { useArtworkContext } from "../contexts/ArtworkContext";
+import { useArtworkContext } from "../hooks/useArtworkContext";
 import { useReportModal } from "../hooks/useReportModal";
+import { useShareHandler } from "../hooks/useShareHandler";
 import { artworkService } from "../services/artworkService";
 import type { Artwork } from "../types/artwork";
 
@@ -16,6 +17,7 @@ const ArtworkPage = () => {
   const [isLiking, setIsLiking] = useState(false);
 
   const {
+    userIdentifier,
     selectedArtworks,
     likedArtworks,
     addToSelected,
@@ -31,6 +33,8 @@ const ArtworkPage = () => {
     handleReportModalClose,
   } = useReportModal();
 
+  const { handleShare, sharingArtworks } = useShareHandler();
+
   useEffect(() => {
     if (!id) {
       setError("Artwork ID not provided");
@@ -38,12 +42,14 @@ const ArtworkPage = () => {
       return;
     }
 
+    const recommendationId = location.state?.recommendationId;
+
     artworkService
-      .getArtworkById(id)
+      .getArtworkById(id, userIdentifier, recommendationId)
       .then(setArtwork)
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, userIdentifier, location.state]);
 
   const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
     if (isLiking || !artwork) return;
@@ -112,11 +118,14 @@ const ArtworkPage = () => {
         onAdd={addToSelected}
         onRemove={removeFromSelected}
         onReport={handleReport}
+        onShare={handleShare}
         isLiked={likedArtworks.has(artwork.id)}
         isInCollection={selectedArtworks.some(
           (selected) => selected.id === artwork.id,
         )}
         isLiking={isLiking}
+        recommendationId={location.state?.recommendationId}
+        isSharing={sharingArtworks.has(artwork.id)}
       />
 
       {reportModalOpen && (

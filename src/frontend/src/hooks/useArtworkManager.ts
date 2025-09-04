@@ -49,12 +49,15 @@ const saveLikedArtworks = (likedArtworks: Set<string>) => {
   }
 };
 
-export const useArtworkManager = () => {
+export const useArtworkManager = (userIdentifier: string) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Artwork[]>([]);
   const [numSearchResults, setNumSearchResults] = useState(0);
   const [selectedArtworks, setSelectedArtworks] = useState<Artwork[]>([]);
   const [recommendations, setRecommendations] = useState<Artwork[]>([]);
+  const [currentRecommendationId, setCurrentRecommendationId] = useState<
+    number | null
+  >(null);
   const [likedArtworks, setLikedArtworks] = useState(() => loadLikedArtworks());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -142,12 +145,20 @@ export const useArtworkManager = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, viewMode]);
 
-  const toggleLike = async (artworkId: string, isCurrentlyLiked: boolean) => {
+  const toggleLike = async (
+    artworkId: string,
+    isCurrentlyLiked: boolean,
+    recommendationId?: number | null,
+  ) => {
     try {
       if (isCurrentlyLiked) {
-        await artworkService.unlikeArtwork(artworkId);
+        await artworkService.unlikeArtwork(artworkId, userIdentifier);
       } else {
-        await artworkService.likeArtwork(artworkId);
+        await artworkService.likeArtwork(
+          artworkId,
+          userIdentifier,
+          recommendationId,
+        );
       }
 
       const updateLikes = (artworks: Artwork[]) =>
@@ -191,12 +202,15 @@ export const useArtworkManager = () => {
     try {
       const data = await artworkService.getRecommendations(
         selectedArtworks.map((art) => art.id),
+        userIdentifier,
+        Array.from(likedArtworks),
         NUM_ITEMS_PER_PAGE,
       );
       setSearchQuery("");
       setSearchResults([]);
       setCurrentPage(0);
-      setRecommendations(data);
+      setRecommendations(data.artworks); // Extract artworks from the response
+      setCurrentRecommendationId(data.recommendation_id); // Store recommendation ID for tracking
       setError("");
     } catch (error) {
       console.error("Get recommendations failed:", error);
@@ -235,12 +249,14 @@ export const useArtworkManager = () => {
 
   const clearRecommendations = () => {
     setRecommendations([]);
+    setCurrentRecommendationId(null);
     setError("");
   };
 
   const clearCollection = () => {
     setSelectedArtworks([]);
     setRecommendations([]);
+    setCurrentRecommendationId(null);
     setError("");
   };
 
@@ -266,5 +282,6 @@ export const useArtworkManager = () => {
     clearCollection,
     viewMode,
     setViewMode,
+    currentRecommendationId,
   };
 };

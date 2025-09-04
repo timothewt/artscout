@@ -2,7 +2,16 @@ import random
 from typing import Sequence
 from sqlalchemy.orm import Session
 from sqlalchemy import func, select, text, update, case
-from backend.models import Artwork, Report, ReportReason
+from backend.models import (
+    Artwork,
+    Report,
+    ReportReason,
+    UserLike,
+    Recommendation,
+    RecommendationView,
+    RecommendationLike,
+    RecommendationShare,
+)
 
 
 def get_artwork_by_id(session: Session, artwork_id: int) -> Artwork | None:
@@ -69,6 +78,136 @@ def add_to_artworks_likes_by_id(session: Session, artwork_id: int, value: int) -
     statement = update(Artwork).where(Artwork.id == artwork_id).values(likes=Artwork.likes + value)
     session.execute(statement)
     session.commit()
+
+
+def create_user_like(session: Session, user_identifier: str, artwork_id) -> UserLike:
+    existing = (
+        session.query(UserLike)
+        .filter(UserLike.user_identifier == user_identifier, UserLike.artwork_id == artwork_id)
+        .first()
+    )
+
+    if existing:
+        if existing.is_active:
+            return existing
+        existing.is_active = True
+        session.commit()
+        return existing
+
+    user_like = UserLike(user_identifier=user_identifier, artwork_id=artwork_id)
+    session.add(user_like)
+    session.commit()
+    return user_like
+
+
+def remove_user_like(session: Session, user_identifier: str, artwork_id) -> bool:
+    user_like = (
+        session.query(UserLike)
+        .filter(UserLike.user_identifier == user_identifier, UserLike.artwork_id == artwork_id, UserLike.is_active)
+        .first()
+    )
+    if user_like:
+        user_like.is_active = False
+        session.commit()
+        return True
+
+    return False
+
+
+def create_recommendation(
+    session: Session,
+    user_identifier: str,
+    collection_ids: list[int],
+    likes_ids: list[int],
+    recommended_ids: list[int],
+    processing_time: float,
+) -> Recommendation:
+    recommendation = Recommendation(
+        user_identifier=user_identifier,
+        collection_ids=collection_ids,
+        likes_ids=likes_ids,
+        recommended_ids=recommended_ids,
+        processing_time=processing_time,
+    )
+    session.add(recommendation)
+    session.commit()
+    session.refresh(recommendation)
+    return recommendation
+
+
+def create_recommendation_view(
+    session: Session, user_identifier: str, recommendation_id: int, artwork_id: int
+) -> RecommendationView:
+    # Check if view already exists
+    existing = (
+        session.query(RecommendationView)
+        .filter(
+            RecommendationView.user_identifier == user_identifier,
+            RecommendationView.recommendation_id == recommendation_id,
+            RecommendationView.artwork_id == artwork_id,
+        )
+        .first()
+    )
+
+    if existing:
+        return existing  # Return existing view, don't create duplicate
+
+    view = RecommendationView(
+        user_identifier=user_identifier, recommendation_id=recommendation_id, artwork_id=artwork_id
+    )
+    session.add(view)
+    session.commit()
+    return view
+
+
+def create_recommendation_like(
+    session: Session, user_identifier: str, recommendation_id: int, artwork_id: int
+) -> RecommendationLike:
+    # Check if like already exists
+    existing = (
+        session.query(RecommendationLike)
+        .filter(
+            RecommendationLike.user_identifier == user_identifier,
+            RecommendationLike.recommendation_id == recommendation_id,
+            RecommendationLike.artwork_id == artwork_id,
+        )
+        .first()
+    )
+
+    if existing:
+        return existing  # Return existing like, don't create duplicate
+
+    like = RecommendationLike(
+        user_identifier=user_identifier, recommendation_id=recommendation_id, artwork_id=artwork_id
+    )
+    session.add(like)
+    session.commit()
+    return like
+
+
+def create_recommendation_share(
+    session: Session, user_identifier: str, recommendation_id: int, artwork_id: int
+) -> RecommendationShare:
+    # Check if share already exists
+    existing = (
+        session.query(RecommendationShare)
+        .filter(
+            RecommendationShare.user_identifier == user_identifier,
+            RecommendationShare.recommendation_id == recommendation_id,
+            RecommendationShare.artwork_id == artwork_id,
+        )
+        .first()
+    )
+
+    if existing:
+        return existing  # Return existing share, don't create duplicate
+
+    share = RecommendationShare(
+        user_identifier=user_identifier, recommendation_id=recommendation_id, artwork_id=artwork_id
+    )
+    session.add(share)
+    session.commit()
+    return share
 
 
 def get_report_reasons(session: Session) -> Sequence[ReportReason]:

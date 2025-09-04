@@ -1,5 +1,5 @@
 import { ArtworkCard } from "./ArtworkCard";
-import type { ArtworkGridProps } from "../types/artwork";
+import type { ArtworkGridProps } from "../../types/artwork";
 
 export const ArtworkGrid = ({
   artworks,

@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from "react-hot-toast";
 import { ArtworkProvider } from "./contexts/ArtworkContext";
-import ArtworkRecommendationApp from "./ArtworkRecommendationApp";
+import ArtworkHome from "./pages/ArtworkHome";
 import ArtworkPage from "./pages/ArtworkPage";
 
 function App() {
@@ -9,7 +9,7 @@ function App() {
     <ArtworkProvider>
       <Router>
         <Routes>
-          <Route path="/" element={<ArtworkRecommendationApp />} />
+          <Route path="/" element={<ArtworkHome />} />
           <Route path="/artwork/:id" element={<ArtworkPage />} />
         </Routes>
         <Toaster
@@ -17,11 +17,12 @@ function App() {
           toastOptions={{
             duration: 2000,
             style: {
-              background: '#10b981',
-              color: '#fff',
-              fontWeight: '500',
-              borderRadius: '12px',
-              boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)'
+              background: "#10b981",
+              color: "#fff",
+              fontWeight: "500",
+              borderRadius: "12px",
+              boxShadow:
+                "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
             },
           }}
         />

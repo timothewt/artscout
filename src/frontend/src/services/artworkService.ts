@@ -26,6 +26,32 @@ export const artworkService = {
     }
   },
 
+  async getArtworkById(artworkId: string) {
+    try {
+      const response = await fetch(`${API_BASE}/artworks/${artworkId}`, {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) {
+        if (response.status === 404) {
+          throw new Error("Artwork not found");
+        }
+        const errorData = await response.text();
+        throw new Error(
+          `Failed to load artwork: ${response.status} - ${errorData}`,
+        );
+      }
+      return response.json();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        throw new Error("Network error - please check your connection");
+      }
+      throw error;
+    }
+  },
+
   async getArtworksByIds(
     artworkIds: Set<string>,
     num_items: number = 12,

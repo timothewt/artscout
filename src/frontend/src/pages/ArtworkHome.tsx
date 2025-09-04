@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import toast from 'react-hot-toast';
 import { Search, Trash2 } from "lucide-react";
 import {
   CollectionSidebar,
@@ -9,39 +8,32 @@ import {
   AnimatedBackground,
   ArtworkGrid,
   ArtworkCard,
-  DetailView,
   Footer,
   SEOHead,
   ReportModal,
-} from "./components";
-import { NUM_ITEMS_PER_PAGE } from "./hooks/useArtworkManager";
-import { useArtworkContext } from "./contexts/ArtworkContext";
-import { artworkService } from "./services/artworkService";
-import type { Artwork, ReportReason } from "./types/artwork";
+} from "../components";
+import { NUM_ITEMS_PER_PAGE } from "../hooks/useArtworkManager";
+import { useArtworkContext } from "../contexts/ArtworkContext";
+import { useReportModal } from "../hooks/useReportModal";
+import { useLikeHandler } from "../hooks/useLikeHandler";
+import type { Artwork } from "../types/artwork";
 
-// Main App Component
-export default function ArtworkRecommendationApp() {
+// Home Page Component
+export default function ArtworkHome() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [reportReasons, setReportReasons] = useState<ReportReason[]>([]);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [artworkToReport, setArtworkToReport] = useState<string | null>(null);
-  const [likingArtworks, setLikingArtworks] = useState<Set<string>>(new Set());
 
+  // Custom hooks for specific functionality
+  const {
+    reportReasons,
+    reportModalOpen,
+    artworkToReport,
+    handleReport,
+    handleReportSubmit,
+    handleReportModalClose,
+  } = useReportModal();
 
-  // Fetch report reasons when app loads
-  useEffect(() => {
-    const fetchReportReasons = async () => {
-      try {
-        const reasons = await artworkService.fetchReportReasons();
-        setReportReasons(reasons);
-      } catch (error) {
-        console.error("Failed to fetch report reasons:", error);
-      }
-    };
-
-    fetchReportReasons();
-  }, []);
+  const { likingArtworks, handleToggleLike } = useLikeHandler();
 
   const {
     searchQuery,
@@ -70,60 +62,6 @@ export default function ArtworkRecommendationApp() {
   const viewArtworkDetail = (artwork: Artwork) => {
     navigate(`/artwork/${artwork.id}`);
     setSidebarOpen(false);
-  };
-
-  const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
-    // Prevent action if already processing this artwork
-    if (likingArtworks.has(artworkId)) return;
-    
-    // Add artwork to liking set to show loading state
-    setLikingArtworks(prev => new Set([...prev, artworkId]));
-    
-    try {
-      // Use the original toggleLike function which handles all state updates properly
-      await toggleLike(artworkId, isLiked);
-    } catch (error) {
-      console.error("Failed to toggle like:", error);
-    } finally {
-      // Remove artwork from liking set
-      setLikingArtworks(prev => {
-        const newSet = new Set(prev);
-        newSet.delete(artworkId);
-        return newSet;
-      });
-    }
-  };
-
-  const handleReport = async (artworkId: string) => {
-    if (reportReasons.length === 0) {
-      console.error("Report reasons not loaded yet. Please try again.");
-      return;
-    }
-
-    setArtworkToReport(artworkId);
-    setReportModalOpen(true);
-  };
-
-  const handleReportSubmit = async (reasonId: number, description?: string) => {
-    if (!artworkToReport) return;
-
-    try {
-      await artworkService.reportArtwork(
-        artworkToReport,
-        reasonId,
-        description,
-      );
-      toast.success("Artwork reported successfully. Thank you for your feedback! 🛡️");
-    } catch (error) {
-      console.error("Failed to report artwork:", error);
-      toast.error("Failed to report artwork. Please try again.");
-      throw error; // Re-throw so modal can handle the error
-    }
-  };
-
-  const handleReportModalClose = () => {
-    setReportModalOpen(false);
-    setArtworkToReport(null);
   };
 
   const isNextDisabled =
@@ -166,9 +104,35 @@ export default function ArtworkRecommendationApp() {
                   className="h-16 object-contain mx-auto"
                 />
               </div>
-              <p className="text-lg text-gray-600 font-medium max-w-2xl mx-auto">
-                Discover extraordinary artworks with AI-powered recommendations
-              </p>
+              <div className="max-w-3xl mx-auto text-center">
+                <p className="text-lg text-gray-700 font-medium mb-4">
+                  Search and explore thousands of artworks. Build your personal
+                  collection and get AI-powered recommendations tailored just
+                  for you.
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-gray-600">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                      <Search size={16} className="text-blue-600" />
+                    </div>
+                    <span>Search artworks</span>
+                  </div>
+                  <div className="hidden sm:block w-px h-6 bg-gray-300"></div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                      <span className="text-emerald-600 text-xs">+</span>
+                    </div>
+                    <span>Build your collection</span>
+                  </div>
+                  <div className="hidden sm:block w-px h-6 bg-gray-300"></div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                      <span className="text-purple-600 text-xs">✨</span>
+                    </div>
+                    <span>Get AI recommendations</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Search Section */}

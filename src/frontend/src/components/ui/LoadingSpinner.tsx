@@ -1,4 +1,4 @@
-import type { LoadingSpinnerProps } from "../types/artwork";
+import type { LoadingSpinnerProps } from "../../types/artwork";
 
 export const LoadingSpinner = ({
   message = "Searching artworks...",

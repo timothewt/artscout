@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { artworkService } from "../services/artworkService";
-import type { Artwork } from "../types/artwork";
+import type { Artwork, ViewMode } from "../types/artwork";
 
 const LIKED_ARTWORKS_KEY = "artscout-liked-artworks";
 export const NUM_ITEMS_PER_PAGE = 12;
@@ -9,7 +9,6 @@ interface LikedArtwork {
   id: string;
   likedAt: string;
 }
-
 
 const loadLikedArtworks = (): Set<string> => {
   try {
@@ -25,7 +24,6 @@ const loadLikedArtworks = (): Set<string> => {
   }
   return new Set();
 };
-
 
 const saveLikedArtworks = (likedArtworks: Set<string>) => {
   try {
@@ -50,8 +48,6 @@ const saveLikedArtworks = (likedArtworks: Set<string>) => {
     console.warn("Failed to save liked artworks to localStorage:", error);
   }
 };
-
-type ViewMode = "search" | "recommendations" | "liked";
 
 export const useArtworkManager = () => {
   const [searchQuery, setSearchQuery] = useState("");

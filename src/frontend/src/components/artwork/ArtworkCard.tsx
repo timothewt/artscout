@@ -1,6 +1,6 @@
 import { Heart, Eye, Plus, X } from "lucide-react";
 import { useState, useEffect } from "react";
-import type { ArtworkCardProps } from "../types/artwork";
+import type { ArtworkCardProps } from "../../types/artwork";
 
 export const ArtworkCard = ({
   artwork,

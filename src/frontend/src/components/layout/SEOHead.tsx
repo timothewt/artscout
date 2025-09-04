@@ -1,13 +1,5 @@
-import { useDocumentMeta } from "../hooks/useDocumentMeta";
-
-interface SEOHeadProps {
-  title?: string;
-  description?: string;
-  keywords?: string;
-  image?: string;
-  url?: string;
-  type?: string;
-}
+import { useDocumentMeta } from "../../hooks/useDocumentMeta";
+import type { SEOHeadProps } from "../../types/artwork";
 
 export default function SEOHead({
   title = "ArtScout - Discover Artworks with AI-Powered Recommendations",

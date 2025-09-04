@@ -10,6 +10,7 @@ interface LikedArtwork {
   likedAt: string;
 }
 
+
 const loadLikedArtworks = (): Set<string> => {
   try {
     const saved = localStorage.getItem(LIKED_ARTWORKS_KEY);
@@ -24,6 +25,7 @@ const loadLikedArtworks = (): Set<string> => {
   }
   return new Set();
 };
+
 
 const saveLikedArtworks = (likedArtworks: Set<string>) => {
   try {
@@ -49,7 +51,7 @@ const saveLikedArtworks = (likedArtworks: Set<string>) => {
   }
 };
 
-type ViewMode = "search" | "liked";
+type ViewMode = "search" | "recommendations" | "liked";
 
 export const useArtworkManager = () => {
   const [searchQuery, setSearchQuery] = useState("");

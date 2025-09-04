@@ -1,4 +1,5 @@
-import { ArrowLeft, Flag, Heart, Plus, X } from "lucide-react";
+import { ArrowLeft, Flag, Heart, Plus, X, Share2 } from "lucide-react";
+import toast from 'react-hot-toast';
 import { AnimatedBackground } from "./AnimatedBackground";
 import { Footer } from "./Footer";
 import type { DetailViewProps } from "../types/artwork";
@@ -98,6 +99,27 @@ export const DetailView = ({
                   <span>
                     {isLiking ? "Processing..." : isLiked ? "Unlike" : "Like"} ({artwork.likes})
                   </span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    const currentUrl = `${window.location.origin}/artwork/${artwork.id}`;
+                    navigator.clipboard.writeText(currentUrl).then(() => {
+                      toast.success('Link copied to clipboard! 🔗');
+                    }).catch(() => {
+                      const textArea = document.createElement('textarea');
+                      textArea.value = currentUrl;
+                      document.body.appendChild(textArea);
+                      textArea.select();
+                      document.execCommand('copy');
+                      document.body.removeChild(textArea);
+                      toast.success('Link copied to clipboard! 🔗');
+                    });
+                  }}
+                  className="flex items-center justify-center px-3 py-4 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 bg-white border-2 border-blue-200 text-blue-600 hover:bg-blue-50"
+                  title="Share"
+                >
+                  <Share2 size={20} />
                 </button>
 
                 <button

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import toast from 'react-hot-toast';
 import { Search, Trash2 } from "lucide-react";
 import {
   CollectionSidebar,
@@ -12,61 +14,20 @@ import {
   SEOHead,
   ReportModal,
 } from "./components";
-import {
-  NUM_ITEMS_PER_PAGE,
-  useArtworkManager,
-} from "./hooks/useArtworkManager";
+import { NUM_ITEMS_PER_PAGE } from "./hooks/useArtworkManager";
+import { useArtworkContext } from "./contexts/ArtworkContext";
 import { artworkService } from "./services/artworkService";
 import type { Artwork, ReportReason } from "./types/artwork";
 
 // Main App Component
 export default function ArtworkRecommendationApp() {
-  const [currentView, setCurrentView] = useState("main");
-  const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [reportReasons, setReportReasons] = useState<ReportReason[]>([]);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [artworkToReport, setArtworkToReport] = useState<string | null>(null);
   const [likingArtworks, setLikingArtworks] = useState<Set<string>>(new Set());
 
-  // Handle browser back/forward navigation
-  useEffect(() => {
-    const handlePopState = (event: PopStateEvent) => {
-      if (event.state) {
-        if (event.state.view === "detail" && event.state.artworkData) {
-          // User navigated forward to a detail view
-          setCurrentView("detail");
-          setSelectedArtwork(event.state.artworkData);
-          setSidebarOpen(false);
-        } else {
-          // Navigate to main view (back navigation or initial state)
-          setCurrentView("main");
-          setSelectedArtwork(null);
-          setSidebarOpen(false);
-        }
-      } else {
-        // No state - go to main view
-        setCurrentView("main");
-        setSelectedArtwork(null);
-        setSidebarOpen(false);
-      }
-    };
-
-    window.addEventListener("popstate", handlePopState);
-
-    // Set initial state only if there's no hash or state
-    if (!window.location.hash || !window.history.state) {
-      window.history.replaceState(
-        { view: "main" },
-        "ArtScout - Discover Artworks",
-        "#",
-      );
-    }
-
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
 
   // Fetch report reasons when app loads
   useEffect(() => {
@@ -104,25 +65,11 @@ export default function ArtworkRecommendationApp() {
     clearCollection,
     viewMode,
     setViewMode,
-    setSearchResults,
-    setRecommendations,
-    setSelectedArtworks,
-  } = useArtworkManager();
+  } = useArtworkContext();
 
   const viewArtworkDetail = (artwork: Artwork) => {
-    setSelectedArtwork(artwork);
-    setCurrentView("detail");
+    navigate(`/artwork/${artwork.id}`);
     setSidebarOpen(false);
-    // Push state to browser history with full artwork data
-    window.history.pushState(
-      {
-        view: "detail",
-        artworkId: artwork.id,
-        artworkData: artwork, // Store complete artwork data for forward navigation
-      },
-      `${artwork.title} - ArtScout`,
-      `#artwork-${artwork.id}`,
-    );
   };
 
   const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
@@ -135,18 +82,6 @@ export default function ArtworkRecommendationApp() {
     try {
       // Use the original toggleLike function which handles all state updates properly
       await toggleLike(artworkId, isLiked);
-      
-      // Update the selected artwork for detail view (toggleLike doesn't handle this)
-      if (selectedArtwork && selectedArtwork.id === artworkId) {
-        setSelectedArtwork((prev) =>
-          prev
-            ? {
-                ...prev,
-                likes: isLiked ? prev.likes - 1 : prev.likes + 1,
-              }
-            : null,
-        );
-      }
     } catch (error) {
       console.error("Failed to toggle like:", error);
     } finally {
@@ -178,11 +113,10 @@ export default function ArtworkRecommendationApp() {
         reasonId,
         description,
       );
-      console.log(
-        "Artwork reported successfully. Thank you for your feedback.",
-      );
+      toast.success("Artwork reported successfully. Thank you for your feedback! 🛡️");
     } catch (error) {
       console.error("Failed to report artwork:", error);
+      toast.error("Failed to report artwork. Please try again.");
       throw error; // Re-throw so modal can handle the error
     }
   };
@@ -194,55 +128,6 @@ export default function ArtworkRecommendationApp() {
 
   const isNextDisabled =
     (currentPage + 1) * NUM_ITEMS_PER_PAGE >= numSearchResults;
-
-  if (currentView === "detail" && selectedArtwork) {
-    const isInCollection = selectedArtworks.some(
-      (artwork) => artwork.id === selectedArtwork.id,
-    );
-    return (
-      <>
-        <SEOHead
-          title={`${selectedArtwork.title} by ${selectedArtwork.artist}${selectedArtwork.year ? ` (${selectedArtwork.year})` : ""} - ArtScout`}
-          description={`Explore "${selectedArtwork.title}" by ${selectedArtwork.artist}${selectedArtwork.year ? `, created in ${selectedArtwork.year}` : ""}${selectedArtwork.genre ? ` in the ${selectedArtwork.genre} style` : ""}. Discover this artwork and get AI-powered recommendations for similar pieces on ArtScout.`}
-          keywords={`${selectedArtwork.title}, ${selectedArtwork.artist}, ${selectedArtwork.genre || "art"}, ${selectedArtwork.year || "artwork"}, fine art, art collection, art discovery, ${selectedArtwork.genre ? `${selectedArtwork.genre} art` : "contemporary art"}`}
-          url={`https://artscout.online/#artwork-${selectedArtwork.id}`}
-          image={selectedArtwork.image_path}
-          type="article"
-        />
-        <DetailView
-          artwork={selectedArtwork}
-          onBack={() => {
-            // Use browser's back navigation instead of replacing state
-            window.history.back();
-          }}
-          onReport={handleReport}
-          onToggleLike={handleToggleLike}
-          onAdd={addToSelected}
-          onRemove={removeFromSelected}
-          isLiked={likedArtworks.has(selectedArtwork.id)}
-          isInCollection={isInCollection}
-          isLiking={likingArtworks.has(selectedArtwork.id)}
-        />
-
-        {reportModalOpen && (
-          <ReportModal
-            onClose={handleReportModalClose}
-            onSubmit={handleReportSubmit}
-            reportReasons={reportReasons}
-            artworkTitle={
-              artworkToReport
-                ? [
-                    ...searchResults,
-                    ...recommendations,
-                    ...selectedArtworks,
-                  ].find((art) => art.id === artworkToReport)?.title
-                : undefined
-            }
-          />
-        )}
-      </>
-    );
-  }
 
   return (
     <>
@@ -431,6 +316,23 @@ export default function ArtworkRecommendationApp() {
           <Footer />
         </div>
       </div>
+
+      {reportModalOpen && (
+        <ReportModal
+          onClose={handleReportModalClose}
+          onSubmit={handleReportSubmit}
+          reportReasons={reportReasons}
+          artworkTitle={
+            artworkToReport
+              ? [
+                  ...searchResults,
+                  ...recommendations,
+                  ...selectedArtworks,
+                ].find((art) => art.id === artworkToReport)?.title
+              : undefined
+          }
+        />
+      )}
     </>
   );
 }

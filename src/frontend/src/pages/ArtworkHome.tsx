@@ -13,7 +13,7 @@ import {
   ReportModal,
 } from "../components";
 import { NUM_ITEMS_PER_PAGE } from "../hooks/useArtworkManager";
-import { useArtworkContext } from "../contexts/ArtworkContext";
+import { useArtworkContext } from "../hooks/useArtworkContext";
 import { useReportModal } from "../hooks/useReportModal";
 import { useLikeHandler } from "../hooks/useLikeHandler";
 import type { Artwork } from "../types/artwork";
@@ -28,7 +28,6 @@ export default function ArtworkHome() {
     reportReasons,
     reportModalOpen,
     artworkToReport,
-    handleReport,
     handleReportSubmit,
     handleReportModalClose,
   } = useReportModal();
@@ -45,7 +44,6 @@ export default function ArtworkHome() {
     likedArtworks,
     loading,
     error,
-    toggleLike,
     getRecommendations,
     getLikedArtworks,
     addToSelected,
@@ -57,10 +55,16 @@ export default function ArtworkHome() {
     clearCollection,
     viewMode,
     setViewMode,
+    currentRecommendationId,
   } = useArtworkContext();
 
-  const viewArtworkDetail = (artwork: Artwork) => {
-    navigate(`/artwork/${artwork.id}`);
+  const viewArtworkDetail = (
+    artwork: Artwork,
+    recommendationId?: number | null,
+  ) => {
+    navigate(`/artwork/${artwork.id}`, {
+      state: { recommendationId },
+    });
     setSidebarOpen(false);
   };
 
@@ -248,11 +252,20 @@ export default function ArtworkHome() {
                         showAddButton={true}
                         onAdd={addToSelected}
                         onRemove={removeFromSelected}
-                        onToggleLike={handleToggleLike}
-                        onView={viewArtworkDetail}
+                        onToggleLike={(artworkId, isLiked) =>
+                          handleToggleLike(
+                            artworkId,
+                            isLiked,
+                            currentRecommendationId,
+                          )
+                        }
+                        onView={(artwork) =>
+                          viewArtworkDetail(artwork, currentRecommendationId)
+                        }
                         isLiked={likedArtworks.has(artwork.id)}
                         isInCollection={isInCollection}
                         isLiking={likingArtworks.has(artwork.id)}
+                        recommendationId={currentRecommendationId}
                       />
                     );
                   })}

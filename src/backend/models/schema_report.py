@@ -37,9 +37,3 @@ class ReportRead(BaseModel):
     status: ReportStatus = Field(..., description="Current status of the report")
 
     model_config = ConfigDict(from_attributes=True)
-
-
-class ReportUpdate(BaseModel):
-    status: Optional[ReportStatus] = Field(None, description="New status for the report")
-
-    model_config = ConfigDict(from_attributes=True)

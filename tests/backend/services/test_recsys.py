@@ -61,7 +61,7 @@ def test_get_recommendations_success(
     # Let's say recommendation returns emb_idx 2
     mock_get_by_emb_idx.return_value = [dummy_artworks[1]]  # returning artwork with emb_idx=1 just for example
 
-    result = get_recommendations([1, 2])
+    result = get_recommendations([1, 2], [])
 
     # Assertions
     assert mock_get_session.called
@@ -74,12 +74,12 @@ def test_get_recommendations_success(
 
 def test_get_recommendations_wrong_k():
     with pytest.raises(ValueError):
-        get_recommendations([], k=-1)
+        get_recommendations([], [], k=-1)
 
 
 def test_get_recommendations_empty_ids():
     with pytest.raises(ValueError):
-        get_recommendations([])
+        get_recommendations([], [])
 
 
 @patch("backend.services.recsys.get_session")
@@ -89,7 +89,7 @@ def test_get_recommendations_no_artworks(mock_get_by_ids, mock_get_session):
     mock_get_by_ids.return_value = [], 0
 
     with pytest.raises(LookupError):
-        get_recommendations([999])
+        get_recommendations([999], [])
 
 
 def test_basic_recommendation_behavior():

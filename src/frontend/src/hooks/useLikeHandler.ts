@@ -1,24 +1,24 @@
 import { useState } from "react";
-import { useArtworkContext } from "../contexts/ArtworkContext";
+import { useArtworkContext } from "./useArtworkContext";
 
 export const useLikeHandler = () => {
   const [likingArtworks, setLikingArtworks] = useState<Set<string>>(new Set());
   const { toggleLike } = useArtworkContext();
 
-  const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
-    // Prevent action if already processing this artwork
+  const handleToggleLike = async (
+    artworkId: string,
+    isLiked: boolean,
+    recommendationId?: number | null,
+  ) => {
     if (likingArtworks.has(artworkId)) return;
 
-    // Add artwork to liking set to show loading state
     setLikingArtworks((prev) => new Set([...prev, artworkId]));
 
     try {
-      // Use the original toggleLike function which handles all state updates properly
-      await toggleLike(artworkId, isLiked);
+      await toggleLike(artworkId, isLiked, recommendationId);
     } catch (error) {
       console.error("Failed to toggle like:", error);
     } finally {
-      // Remove artwork from liking set
       setLikingArtworks((prev) => {
         const newSet = new Set(prev);
         newSet.delete(artworkId);

@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { X, Flag, AlertTriangle } from "lucide-react";
-import type { ReportReason, ReportModalProps } from "../../types/artwork";
+import type { ReportModalProps } from "../../types/artwork";
 
 export const ReportModal = ({
   onClose,
@@ -16,12 +16,12 @@ export const ReportModal = ({
   const selectedReason = reportReasons.find((r) => r.id === selectedReasonId);
   const showDescriptionField = selectedReason?.code === "other";
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setSelectedReasonId(null);
     setDescription("");
     setIsSubmitting(false);
     onClose();
-  };
+  }, [onClose]);
 
   // Handle escape key press and focus management
   useEffect(() => {
@@ -48,7 +48,7 @@ export const ReportModal = ({
       document.removeEventListener("keydown", handleEscapeKey);
       document.body.style.overflow = originalStyle;
     };
-  }, []);
+  }, [handleClose]);
 
   // Handle click outside
   const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {

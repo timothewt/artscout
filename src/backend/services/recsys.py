@@ -5,13 +5,15 @@ from backend.models import Artwork
 from backend.utils import load_embeddings_matrix
 
 
-def get_recommendations(ids: list[int], k: int = 10) -> Sequence[Artwork]:
+def get_recommendations(collection_ids: list[int], likes_ids: list[int], k: int = 10) -> Sequence[Artwork]:
     """Retrieves recommended artworks from the database.
 
     Parameters
     ----------
-    ids : list[int]
+    collection_ids : list[int]
         The list of user-selected artwork database identifiers.
+    likes_ids : list[int]
+        The list of user-liked artworks used to personalize the recommendation.
     k : int
         The number of items indices to return. Default is 10.
 
@@ -29,15 +31,15 @@ def get_recommendations(ids: list[int], k: int = 10) -> Sequence[Artwork]:
     """
     if k <= 0:
         raise ValueError(f"k must be larger than 0. Given {k}.")
-    if not ids:
+    if not collection_ids:
         raise ValueError("You must provide at least one artwork ID.")
 
     with get_session() as session:
-        artworks, _ = get_artworks_by_ids(session, ids)
-        if not artworks:
-            raise LookupError(f"No artworks found with the given IDs: {ids}.")
+        collection_artworks, _ = get_artworks_by_ids(session, collection_ids)
+        if not collection_artworks:
+            raise LookupError(f"No artworks found with the given IDs: {collection_ids}.")
 
-        emb_idxs = torch.tensor([artwork.emb_idx for artwork in artworks])
+        emb_idxs = torch.tensor([artwork.emb_idx for artwork in collection_artworks])
         emb_mat = load_embeddings_matrix()
         recommeneded_emb_idxs = _get_recommendation_idxs(emb_idxs, emb_mat, k=k)
 

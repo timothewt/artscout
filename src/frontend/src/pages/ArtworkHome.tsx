@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Search, Trash2 } from "lucide-react";
 import {
   CollectionSidebar,
@@ -7,79 +8,32 @@ import {
   AnimatedBackground,
   ArtworkGrid,
   ArtworkCard,
-  DetailView,
   Footer,
   SEOHead,
   ReportModal,
-} from "./components";
-import {
-  NUM_ITEMS_PER_PAGE,
-  useArtworkManager,
-} from "./hooks/useArtworkManager";
-import { artworkService } from "./services/artworkService";
-import type { Artwork, ReportReason } from "./types/artwork";
+} from "../components";
+import { NUM_ITEMS_PER_PAGE } from "../hooks/useArtworkManager";
+import { useArtworkContext } from "../contexts/ArtworkContext";
+import { useReportModal } from "../hooks/useReportModal";
+import { useLikeHandler } from "../hooks/useLikeHandler";
+import type { Artwork } from "../types/artwork";
 
-// Main App Component
-export default function ArtworkRecommendationApp() {
-  const [currentView, setCurrentView] = useState("main");
-  const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
+// Home Page Component
+export default function ArtworkHome() {
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [reportReasons, setReportReasons] = useState<ReportReason[]>([]);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [artworkToReport, setArtworkToReport] = useState<string | null>(null);
 
-  // Handle browser back/forward navigation
-  useEffect(() => {
-    const handlePopState = (event: PopStateEvent) => {
-      if (event.state) {
-        if (event.state.view === "detail" && event.state.artworkData) {
-          // User navigated forward to a detail view
-          setCurrentView("detail");
-          setSelectedArtwork(event.state.artworkData);
-          setSidebarOpen(false);
-        } else {
-          // Navigate to main view (back navigation or initial state)
-          setCurrentView("main");
-          setSelectedArtwork(null);
-          setSidebarOpen(false);
-        }
-      } else {
-        // No state - go to main view
-        setCurrentView("main");
-        setSelectedArtwork(null);
-        setSidebarOpen(false);
-      }
-    };
+  // Custom hooks for specific functionality
+  const {
+    reportReasons,
+    reportModalOpen,
+    artworkToReport,
+    handleReport,
+    handleReportSubmit,
+    handleReportModalClose,
+  } = useReportModal();
 
-    window.addEventListener("popstate", handlePopState);
-
-    // Set initial state only if there's no hash or state
-    if (!window.location.hash || !window.history.state) {
-      window.history.replaceState(
-        { view: "main" },
-        "ArtScout - Discover Artworks",
-        "#",
-      );
-    }
-
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
-
-  // Fetch report reasons when app loads
-  useEffect(() => {
-    const fetchReportReasons = async () => {
-      try {
-        const reasons = await artworkService.fetchReportReasons();
-        setReportReasons(reasons);
-      } catch (error) {
-        console.error("Failed to fetch report reasons:", error);
-      }
-    };
-
-    fetchReportReasons();
-  }, []);
+  const { likingArtworks, handleToggleLike } = useLikeHandler();
 
   const {
     searchQuery,
@@ -103,121 +57,15 @@ export default function ArtworkRecommendationApp() {
     clearCollection,
     viewMode,
     setViewMode,
-  } = useArtworkManager();
+  } = useArtworkContext();
 
   const viewArtworkDetail = (artwork: Artwork) => {
-    setSelectedArtwork(artwork);
-    setCurrentView("detail");
+    navigate(`/artwork/${artwork.id}`);
     setSidebarOpen(false);
-    // Push state to browser history with full artwork data
-    window.history.pushState(
-      {
-        view: "detail",
-        artworkId: artwork.id,
-        artworkData: artwork, // Store complete artwork data for forward navigation
-      },
-      `${artwork.title} - ArtScout`,
-      `#artwork-${artwork.id}`,
-    );
-  };
-
-  const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
-    await toggleLike(artworkId, isLiked);
-    if (selectedArtwork && selectedArtwork.id === artworkId) {
-      setSelectedArtwork((prev) =>
-        prev
-          ? {
-              ...prev,
-              likes: isLiked ? prev.likes - 1 : prev.likes + 1,
-            }
-          : null,
-      );
-    }
-  };
-
-  const handleReport = async (artworkId: string) => {
-    if (reportReasons.length === 0) {
-      console.error("Report reasons not loaded yet. Please try again.");
-      return;
-    }
-
-    setArtworkToReport(artworkId);
-    setReportModalOpen(true);
-  };
-
-  const handleReportSubmit = async (reasonId: number, description?: string) => {
-    if (!artworkToReport) return;
-
-    try {
-      await artworkService.reportArtwork(
-        artworkToReport,
-        reasonId,
-        description,
-      );
-      console.log(
-        "Artwork reported successfully. Thank you for your feedback.",
-      );
-    } catch (error) {
-      console.error("Failed to report artwork:", error);
-      throw error; // Re-throw so modal can handle the error
-    }
-  };
-
-  const handleReportModalClose = () => {
-    setReportModalOpen(false);
-    setArtworkToReport(null);
   };
 
   const isNextDisabled =
     (currentPage + 1) * NUM_ITEMS_PER_PAGE >= numSearchResults;
-
-  if (currentView === "detail" && selectedArtwork) {
-    const isInCollection = selectedArtworks.some(
-      (artwork) => artwork.id === selectedArtwork.id,
-    );
-    return (
-      <>
-        <SEOHead
-          title={`${selectedArtwork.title} by ${selectedArtwork.artist}${selectedArtwork.year ? ` (${selectedArtwork.year})` : ""} - ArtScout`}
-          description={`Explore "${selectedArtwork.title}" by ${selectedArtwork.artist}${selectedArtwork.year ? `, created in ${selectedArtwork.year}` : ""}${selectedArtwork.genre ? ` in the ${selectedArtwork.genre} style` : ""}. Discover this artwork and get AI-powered recommendations for similar pieces on ArtScout.`}
-          keywords={`${selectedArtwork.title}, ${selectedArtwork.artist}, ${selectedArtwork.genre || "art"}, ${selectedArtwork.year || "artwork"}, fine art, art collection, art discovery, ${selectedArtwork.genre ? `${selectedArtwork.genre} art` : "contemporary art"}`}
-          url={`https://artscout.online/#artwork-${selectedArtwork.id}`}
-          image={selectedArtwork.image_path}
-          type="article"
-        />
-        <DetailView
-          artwork={selectedArtwork}
-          onBack={() => {
-            // Use browser's back navigation instead of replacing state
-            window.history.back();
-          }}
-          onReport={handleReport}
-          onToggleLike={handleToggleLike}
-          onAdd={addToSelected}
-          onRemove={removeFromSelected}
-          isLiked={likedArtworks.has(selectedArtwork.id)}
-          isInCollection={isInCollection}
-        />
-
-        {reportModalOpen && (
-          <ReportModal
-            onClose={handleReportModalClose}
-            onSubmit={handleReportSubmit}
-            reportReasons={reportReasons}
-            artworkTitle={
-              artworkToReport
-                ? [
-                    ...searchResults,
-                    ...recommendations,
-                    ...selectedArtworks,
-                  ].find((art) => art.id === artworkToReport)?.title
-                : undefined
-            }
-          />
-        )}
-      </>
-    );
-  }
 
   return (
     <>
@@ -241,6 +89,7 @@ export default function ArtworkRecommendationApp() {
           loading={loading}
           isOpen={sidebarOpen}
           onToggle={() => setSidebarOpen(!sidebarOpen)}
+          likingArtworks={likingArtworks}
         />
 
         {/* Main Content */}
@@ -255,9 +104,35 @@ export default function ArtworkRecommendationApp() {
                   className="h-16 object-contain mx-auto"
                 />
               </div>
-              <p className="text-lg text-gray-600 font-medium max-w-2xl mx-auto">
-                Discover extraordinary artworks with AI-powered recommendations
-              </p>
+              <div className="max-w-3xl mx-auto text-center">
+                <p className="text-lg text-gray-700 font-medium mb-4">
+                  Search and explore thousands of artworks. Build your personal
+                  collection and get AI-powered recommendations tailored just
+                  for you.
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-gray-600">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                      <Search size={16} className="text-blue-600" />
+                    </div>
+                    <span>Search artworks</span>
+                  </div>
+                  <div className="hidden sm:block w-px h-6 bg-gray-300"></div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+                      <span className="text-emerald-600 text-xs">+</span>
+                    </div>
+                    <span>Build your collection</span>
+                  </div>
+                  <div className="hidden sm:block w-px h-6 bg-gray-300"></div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                      <span className="text-purple-600 text-xs">✨</span>
+                    </div>
+                    <span>Get AI recommendations</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Search Section */}
@@ -303,6 +178,7 @@ export default function ArtworkRecommendationApp() {
                   onView={viewArtworkDetail}
                   likedArtworks={likedArtworks}
                   selectedArtworks={selectedArtworks}
+                  likingArtworks={likingArtworks}
                 />
 
                 <div className="flex justify-center items-center gap-4 mt-6">
@@ -376,6 +252,7 @@ export default function ArtworkRecommendationApp() {
                         onView={viewArtworkDetail}
                         isLiked={likedArtworks.has(artwork.id)}
                         isInCollection={isInCollection}
+                        isLiking={likingArtworks.has(artwork.id)}
                       />
                     );
                   })}
@@ -403,6 +280,23 @@ export default function ArtworkRecommendationApp() {
           <Footer />
         </div>
       </div>
+
+      {reportModalOpen && (
+        <ReportModal
+          onClose={handleReportModalClose}
+          onSubmit={handleReportSubmit}
+          reportReasons={reportReasons}
+          artworkTitle={
+            artworkToReport
+              ? [
+                  ...searchResults,
+                  ...recommendations,
+                  ...selectedArtworks,
+                ].find((art) => art.id === artworkToReport)?.title
+              : undefined
+          }
+        />
+      )}
     </>
   );
 }

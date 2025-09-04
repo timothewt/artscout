@@ -1,13 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { X, Flag, AlertTriangle } from "lucide-react";
-import type { ReportReason } from "../types/artwork";
-
-interface ReportModalProps {
-  onClose: () => void;
-  onSubmit: (reasonId: number, description?: string) => Promise<void>;
-  reportReasons: ReportReason[];
-  artworkTitle?: string;
-}
+import type { ReportReason, ReportModalProps } from "../../types/artwork";
 
 export const ReportModal = ({
   onClose,
@@ -18,9 +11,51 @@ export const ReportModal = ({
   const [selectedReasonId, setSelectedReasonId] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const selectedReason = reportReasons.find((r) => r.id === selectedReasonId);
   const showDescriptionField = selectedReason?.code === "other";
+
+  const handleClose = () => {
+    setSelectedReasonId(null);
+    setDescription("");
+    setIsSubmitting(false);
+    onClose();
+  };
+
+  // Handle escape key press and focus management
+  useEffect(() => {
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        handleClose();
+      }
+    };
+
+    // Add event listener
+    document.addEventListener("keydown", handleEscapeKey);
+
+    // Prevent body scroll when modal is open
+    const originalStyle = window.getComputedStyle(document.body).overflow;
+    document.body.style.overflow = "hidden";
+
+    // Focus the modal for accessibility
+    if (modalRef.current) {
+      modalRef.current.focus();
+    }
+
+    // Cleanup
+    return () => {
+      document.removeEventListener("keydown", handleEscapeKey);
+      document.body.style.overflow = originalStyle;
+    };
+  }, []);
+
+  // Handle click outside
+  const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) {
+      handleClose();
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,27 +75,27 @@ export const ReportModal = ({
     }
   };
 
-  const handleClose = () => {
-    setSelectedReasonId(null);
-    setDescription("");
-    setIsSubmitting(false);
-    onClose();
-  };
-
   return (
     <div
       className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-      onClick={handleClose}
+      onClick={handleBackdropClick}
     >
       <div
+        ref={modalRef}
         className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
       >
         <div className="bg-gradient-to-r from-red-500 to-orange-500 p-6 text-white">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Flag size={24} />
-              <h2 className="text-xl font-semibold">Report Artwork</h2>
+              <h2 id="modal-title" className="text-xl font-semibold">
+                Report Artwork
+              </h2>
             </div>
             <button
               onClick={handleClose}

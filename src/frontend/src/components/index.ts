@@ -1,10 +1,17 @@
-export { ArtworkCard } from "./ArtworkCard";
-export { CollectionSidebar } from "./CollectionSidebar";
-export { SearchBar } from "./SearchBar";
-export { ArtworkGrid } from "./ArtworkGrid";
-export { LoadingSpinner } from "./LoadingSpinner";
-export { AnimatedBackground } from "./AnimatedBackground";
-export { Footer } from "./Footer";
-export { DetailView } from "./DetailView";
-export { ReportModal } from "./ReportModal";
-export { default as SEOHead } from "./SEOHead";
+// Layout components
+export { CollectionSidebar } from "./layout/CollectionSidebar";
+export { DetailView } from "./layout/DetailView";
+export { Footer } from "./layout/Footer";
+export { default as SEOHead } from "./layout/SEOHead";
+export { AnimatedBackground } from "./layout/AnimatedBackground";
+
+// UI components
+export { SearchBar } from "./ui/SearchBar";
+export { LoadingSpinner } from "./ui/LoadingSpinner";
+
+// Artwork components
+export { ArtworkGrid } from "./artwork/ArtworkGrid";
+export { ArtworkCard } from "./artwork/ArtworkCard";
+
+// Modal components
+export { ReportModal } from "./modals/ReportModal";

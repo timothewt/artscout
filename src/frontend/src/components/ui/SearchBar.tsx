@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Search, X } from "lucide-react";
-import type { SearchBarProps } from "../types/artwork";
+import type { SearchBarProps } from "../../types/artwork";
 
 export const SearchBar = ({
   value,

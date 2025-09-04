@@ -7,8 +7,8 @@ import {
   Trash2,
   Images,
 } from "lucide-react";
-import { ArtworkCard } from "./ArtworkCard";
-import type { CollectionSidebarProps } from "../types/artwork";
+import { ArtworkCard } from "../artwork/ArtworkCard";
+import type { CollectionSidebarProps } from "../../types/artwork";
 
 export const CollectionSidebar = ({
   selectedArtworks,
@@ -22,6 +22,7 @@ export const CollectionSidebar = ({
   loading,
   isOpen,
   onToggle,
+  likingArtworks = new Set(),
 }: CollectionSidebarProps) => {
   return (
     <>
@@ -134,6 +135,7 @@ export const CollectionSidebar = ({
                     isLiked={likedArtworks.has(artwork.id)}
                     size="small"
                     compact={true}
+                    isLiking={likingArtworks.has(artwork.id)}
                   />
                 ))}
               </div>

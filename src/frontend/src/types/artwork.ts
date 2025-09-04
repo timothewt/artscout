@@ -20,6 +20,7 @@ export interface ArtworkCardProps {
   isLiked?: boolean;
   compact?: boolean;
   isInCollection?: boolean;
+  isLiking?: boolean;
 }
 
 export interface CollectionSidebarProps {
@@ -34,6 +35,7 @@ export interface CollectionSidebarProps {
   loading: boolean;
   isOpen: boolean;
   onToggle: () => void;
+  likingArtworks?: Set<string>;
 }
 
 export interface SearchBarProps {
@@ -54,6 +56,7 @@ export interface ArtworkGridProps {
   onView: (artwork: Artwork) => void;
   likedArtworks?: Set<string>;
   selectedArtworks?: Artwork[];
+  likingArtworks?: Set<string>;
 }
 
 export interface DetailViewProps {
@@ -65,10 +68,27 @@ export interface DetailViewProps {
   onReport: (artworkId: string) => void;
   isLiked?: boolean;
   isInCollection?: boolean;
+  isLiking?: boolean;
 }
 
 export interface LoadingSpinnerProps {
   message?: string;
+}
+
+export interface ReportModalProps {
+  onClose: () => void;
+  onSubmit: (reasonId: number, description?: string) => Promise<void>;
+  reportReasons: ReportReason[];
+  artworkTitle?: string;
+}
+
+export interface SEOHeadProps {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  image?: string;
+  url?: string;
+  type?: string;
 }
 
 export interface StatsCardProps {
@@ -98,4 +118,35 @@ export interface Report {
   description?: string;
   created_at: string;
   status: "pending" | "reviewed" | "dismissed" | "action_taken";
+}
+
+// Context Types
+export type ViewMode = "search" | "recommendations" | "liked";
+
+export interface ArtworkContextType {
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  searchResults: Artwork[];
+  numSearchResults: number;
+  selectedArtworks: Artwork[];
+  recommendations: Artwork[];
+  likedArtworks: Set<string>;
+  loading: boolean;
+  error: string;
+  toggleLike: (artworkId: string, isCurrentlyLiked: boolean) => Promise<void>;
+  getRecommendations: () => Promise<void>;
+  getLikedArtworks: (page?: number) => Promise<void>;
+  addToSelected: (artwork: Artwork) => void;
+  removeFromSelected: (artworkId: string) => void;
+  currentPage: number;
+  setCurrentPage: (page: number | ((prev: number) => number)) => void;
+  onFeelingLucky: () => Promise<void>;
+  clearRecommendations: () => void;
+  clearCollection: () => void;
+  viewMode: ViewMode;
+  setViewMode: (mode: ViewMode) => void;
+}
+
+export interface ArtworkProviderProps {
+  children: React.ReactNode;
 }

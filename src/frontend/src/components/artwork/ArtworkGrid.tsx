@@ -1,5 +1,5 @@
 import { ArtworkCard } from "./ArtworkCard";
-import type { ArtworkGridProps } from "../types/artwork";
+import type { ArtworkGridProps } from "../../types/artwork";
 
 export const ArtworkGrid = ({
   artworks,
@@ -12,6 +12,7 @@ export const ArtworkGrid = ({
   onView,
   likedArtworks = new Set(),
   selectedArtworks = [],
+  likingArtworks = new Set(),
 }: ArtworkGridProps) => {
   if (!artworks.length) return null;
 
@@ -40,6 +41,7 @@ export const ArtworkGrid = ({
               onView={onView}
               isLiked={likedArtworks.has(artwork.id)}
               isInCollection={isInCollection}
+              isLiking={likingArtworks.has(artwork.id)}
             />
           );
         })}

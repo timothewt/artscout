@@ -1,6 +1,6 @@
 import { Heart, Eye, Plus, X } from "lucide-react";
 import { useState, useEffect } from "react";
-import type { ArtworkCardProps } from "../types/artwork";
+import type { ArtworkCardProps } from "../../types/artwork";
 
 export const ArtworkCard = ({
   artwork,
@@ -14,6 +14,7 @@ export const ArtworkCard = ({
   isLiked = false,
   compact = false,
   isInCollection = false,
+  isLiking = false,
 }: ArtworkCardProps) => {
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
@@ -105,7 +106,8 @@ export const ArtworkCard = ({
           <div className="flex gap-2">
             <button
               onClick={() => onToggleLike(artwork.id, isLiked)}
-              className={`flex items-center gap-2 px-3 py-2 backdrop-blur-sm rounded-full transition-all duration-300 hover:scale-105 shadow-lg font-medium text-sm focus:ring-2 focus:ring-red-300 focus:outline-none ${
+              disabled={isLiking}
+              className={`flex items-center gap-2 px-3 py-2 backdrop-blur-sm rounded-full transition-all duration-300 hover:scale-105 shadow-lg font-medium text-sm focus:ring-2 focus:ring-red-300 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${
                 isLiked
                   ? "bg-red-500 text-white"
                   : "bg-white/90 text-red-500 hover:bg-red-50"
@@ -113,7 +115,7 @@ export const ArtworkCard = ({
               aria-label={`${isLiked ? "Unlike" : "Like"} ${artwork.title} (${artwork.likes} likes)`}
             >
               <Heart size={14} className={isLiked ? "fill-current" : ""} />
-              <span>{artwork.likes}</span>
+              <span>{isLiking ? "..." : artwork.likes}</span>
             </button>
 
             <button

@@ -41,6 +41,13 @@ def get_media_base_url(request: Request) -> str:
     return base_url
 
 
+def replace_data_by_media(image_path: str, request: Request) -> str:
+    """Replaces the data directory by media in the URL."""
+    if image_path.startswith("./data/"):
+        image_path = get_media_base_url(request) + "/" + image_path.replace("./data/", "media/", 1)
+    return image_path
+
+
 @router.get("/health")
 def health_check():
     """Health check endpoint for container health monitoring."""
@@ -53,8 +60,8 @@ def get_random_artworks(request: Request, k: int = Query(10, gt=0, le=100)):
         artworks, num_artworks = get_artworks_by_random(session, k)
 
         for art in artworks:
-            if art.image_path.startswith("./data/"):
-                art.image_path = get_media_base_url(request) + "/" + art.image_path.replace("./data/", "media/", 1)
+            art.image_path = replace_data_by_media(art.image_path, request)
+            art.thumb_path = replace_data_by_media(art.thumb_path, request)
 
         return {"artworks": artworks, "num_artworks": num_artworks}
 
@@ -76,8 +83,8 @@ def get_artworks(
             raise HTTPException(status_code=400, detail="Either 'q' or 'ids' parameter is required")
 
         for art in artworks:
-            if art.image_path.startswith("./data/"):
-                art.image_path = get_media_base_url(request) + "/" + art.image_path.replace("./data/", "media/", 1)
+            art.image_path = replace_data_by_media(art.image_path, request)
+            art.thumb_path = replace_data_by_media(art.thumb_path, request)
 
         return {"artworks": artworks, "num_artworks": num_artworks}
 
@@ -100,8 +107,8 @@ def recommend_artworks(request: Request, rec_request: RecommendationRequest):
             )
 
         for art in recommendations:
-            if art.image_path.startswith("./data/"):
-                art.image_path = get_media_base_url(request) + "/" + art.image_path.replace("./data/", "media/", 1)
+            art.image_path = replace_data_by_media(art.image_path, request)
+            art.thumb_path = replace_data_by_media(art.thumb_path, request)
 
         return RecommendationResponse(recommendation_id=stored_recommendation.id, artworks=recommendations)
 
@@ -157,8 +164,8 @@ def get_artwork(
         if user_identifier and recommendation_id:
             create_recommendation_view(session, user_identifier, recommendation_id, artwork_id)
 
-        if artwork.image_path.startswith("./data/"):
-            artwork.image_path = get_media_base_url(request) + "/" + artwork.image_path.replace("./data/", "media/", 1)
+        artwork.image_path = replace_data_by_media(artwork.image_path, request)
+        artwork.thumb_path = replace_data_by_media(artwork.thumb_path, request)
 
         return artwork
 

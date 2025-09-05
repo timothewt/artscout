@@ -3,6 +3,7 @@ export interface Artwork {
   title: string;
   artist: string;
   image_path: string;
+  thumb_path: string;
   likes: number;
   genre?: string;
   year?: string;

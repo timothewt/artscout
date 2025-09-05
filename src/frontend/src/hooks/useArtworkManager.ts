@@ -4,6 +4,7 @@ import type { Artwork, ViewMode } from "../types/artwork";
 
 const LIKED_ARTWORKS_KEY = "artscout-liked-artworks";
 export const NUM_ITEMS_PER_PAGE = 12;
+const NUM_LIKES_USED_REC = 10;
 
 interface LikedArtwork {
   id: string;
@@ -203,7 +204,7 @@ export const useArtworkManager = (userIdentifier: string) => {
       const data = await artworkService.getRecommendations(
         selectedArtworks.map((art) => art.id),
         userIdentifier,
-        Array.from(likedArtworks),
+        Array.from(likedArtworks).slice(0, NUM_LIKES_USED_REC),
         NUM_ITEMS_PER_PAGE,
       );
       setSearchQuery("");

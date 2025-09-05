@@ -2,7 +2,7 @@ FROM node:20-alpine AS deps
 
 WORKDIR /app
 
-COPY ./src/frontend/package*.json ./
+COPY ./frontend/package*.json ./
 
 RUN --mount=type=cache,target=/root/.npm \
     npm ci 
@@ -13,7 +13,7 @@ WORKDIR /app
 
 # Copy dependencies and source code
 COPY --from=deps /app/node_modules ./node_modules
-COPY ./src/frontend ./
+COPY ./frontend ./
 
 # Accept build argument and set as environment variable for Vite
 ARG VITE_API_BASE_URL

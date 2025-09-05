@@ -7,6 +7,7 @@ from backend.db.queries import (
     search_artworks_by_title,
     get_artworks_by_random,
     add_to_artworks_likes_by_id,
+    increment_artwork_display_count,
     get_report_reasons,
     get_report_reason_by_id,
     create_report,

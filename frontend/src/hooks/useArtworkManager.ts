@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { artworkService } from "../services/artworkService";
+import { generateSessionId } from "../utils/sessionUtils";
 import type { Artwork, ViewMode } from "../types/artwork";
 
 const LIKED_ARTWORKS_KEY = "artscout-liked-artworks";
@@ -64,6 +65,7 @@ export const useArtworkManager = (userIdentifier: string) => {
   const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>("search");
+  const [currentSessionId] = useState(() => generateSessionId());
 
   const searchArtworks = useCallback(
     async (query: string, page: number = 0) => {
@@ -81,6 +83,7 @@ export const useArtworkManager = (userIdentifier: string) => {
           query,
           NUM_ITEMS_PER_PAGE,
           page,
+          currentSessionId,
         );
         setSearchResults(data.artworks);
         setNumSearchResults(data.num_artworks);
@@ -94,7 +97,7 @@ export const useArtworkManager = (userIdentifier: string) => {
         setLoading(false);
       }
     },
-    [],
+    [currentSessionId],
   );
 
   const getLikedArtworks = useCallback(
@@ -129,6 +132,13 @@ export const useArtworkManager = (userIdentifier: string) => {
     },
     [likedArtworks],
   );
+
+  // Reset to page 0 when search query changes
+  useEffect(() => {
+    if (viewMode === "search") {
+      setCurrentPage(0);
+    }
+  }, [searchQuery, viewMode]);
 
   useEffect(() => {
     if (viewMode === "search" && searchQuery.trim()) {

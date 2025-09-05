@@ -2,7 +2,7 @@ import pytest
 import torch
 from unittest.mock import MagicMock, patch
 from backend.services.recsys import get_recommendations, _get_recommendation_idxs
-from backend.models import Artwork  # adjust import if needed
+from backend.models import Artwork
 
 
 @pytest.fixture
@@ -145,17 +145,19 @@ def test_exclude_all_other_items():
 
 def test_likes_influence_recommendations():
     """Test that liked items influence the recommendation profile"""
-    embeddings = torch.tensor([
-        [1.0, 0.0, 0.0],  # index 0 - collection item
-        [0.0, 1.0, 0.0],  # index 1 - like item
-        [0.0, 0.0, 1.0],  # index 2 - different item
-        [0.5, 0.5, 0.0],  # index 3 - hybrid of collection and like
-        [0.0, 0.5, 0.5],  # index 4 - hybrid of like and different
-    ])
-    
+    embeddings = torch.tensor(
+        [
+            [1.0, 0.0, 0.0],  # index 0 - collection item
+            [0.0, 1.0, 0.0],  # index 1 - like item
+            [0.0, 0.0, 1.0],  # index 2 - different item
+            [0.5, 0.5, 0.0],  # index 3 - hybrid of collection and like
+            [0.0, 0.5, 0.5],  # index 4 - hybrid of like and different
+        ]
+    )
+
     collection_idxs = torch.tensor([0])
     likes_idxs = torch.tensor([1])
-    
+
     recs = _get_recommendation_idxs(collection_idxs, likes_idxs, embeddings, k=2, likes_alpha=0.5)
     assert recs.shape == (2,)
     assert 0 not in recs  # collection item excluded
@@ -169,13 +171,13 @@ def test_likes_excluded_from_recommendations():
     embeddings = torch.nn.functional.normalize(torch.rand(10, 64))
     collection_idxs = torch.tensor([0])
     likes_idxs = torch.tensor([1, 2, 3])
-    
+
     recs = _get_recommendation_idxs(collection_idxs, likes_idxs, embeddings, k=5)
-    
+
     # Ensure no liked items are recommended
     for like_idx in likes_idxs:
         assert like_idx.item() not in recs.tolist()
-    
+
     # Ensure collection item is not recommended
     assert 0 not in recs.tolist()
 
@@ -194,24 +196,24 @@ def test_get_recommendations_with_likes(
 ):
     """Test get_recommendations with both collection and liked items"""
     mock_get_session.return_value.__enter__.return_value = MagicMock()
-    
+
     # Mock collection and likes artworks
     collection_artworks = [dummy_artworks[0]]
     likes_artworks = [dummy_artworks[1]]
-    
+
     mock_get_by_ids.side_effect = [
         (collection_artworks, 1),  # collection call
-        (likes_artworks, 1),       # likes call
+        (likes_artworks, 1),  # likes call
     ]
     mock_load_embeddings.return_value = dummy_embedding_matrix
     mock_get_by_emb_idx.return_value = [dummy_artworks[1]]
-    
+
     result = get_recommendations([1], [2])
-    
+
     # Verify both get_artworks_by_ids calls were made
     assert mock_get_by_ids.call_count == 2
     mock_get_by_ids.assert_any_call(mock_get_session.return_value.__enter__.return_value, [1])
     mock_get_by_ids.assert_any_call(mock_get_session.return_value.__enter__.return_value, [2])
-    
+
     assert isinstance(result, list)
     assert all(isinstance(a, Artwork) for a in result)

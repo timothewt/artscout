@@ -9,14 +9,14 @@ FROM base AS deps
 
 COPY pyproject.toml ./
 # Create minimal src structure for setuptools
-RUN mkdir src && touch src/__init__.py
+RUN mkdir src && touch ./__init__.py
 
 RUN pip install --upgrade pip
 RUN pip install --no-cache-dir -e .
 
 FROM deps AS final
 
-COPY src/backend/ ./src/backend
+COPY ./backend/ ./backend
 
 EXPOSE 8000
 

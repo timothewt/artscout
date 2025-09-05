@@ -22,9 +22,8 @@
 
 ```
 artscout/
-├── src/
-│   ├── backend/           # FastAPI server & core services
-│   └── frontend/          # React web application
+├── backend/			   # FastAPI server & core services
+└── frontend/              # React web application
 ├── docker-compose.yml     # Production deployment
 └── pyproject.toml         # Project configuration
 ```

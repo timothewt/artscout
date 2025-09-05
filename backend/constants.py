@@ -1154,7 +1154,7 @@ GENRE_IDX = {
 YEAR_MEAN = 1869.69
 YEAR_STD = 125.10
 
-EMBEDDINGS_MATRIX_PATH = os.path.join(os.path.dirname(__file__), "../../data/embeddings.pt")
+EMBEDDINGS_MATRIX_PATH = os.path.join(os.path.dirname(__file__), "../data/embeddings.pt")
 
 DB_PATH = "./database.sqlite"  # database file path from the project root  # database file path from the project root.
 

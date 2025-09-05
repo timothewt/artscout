@@ -35,7 +35,7 @@ default:
   script:
     - pip install --upgrade pip
     - pip install "black>=24.0.0"
-    - black --check src/
+    - black --check backend/
 
 format:python:
   stage: analysis
@@ -44,14 +44,14 @@ format:python:
 .format-react:
   image: node:20
   before_script:
-    - cd src/frontend
+    - cd ./frontend
     - npm ci
   script:
     - npm run check-format
   cache:
     key: node-modules-cache
     paths:
-      - src/frontend/node_modules/
+      - ./frontend/node_modules/
 
 format:react:
   stage: analysis

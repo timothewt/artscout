@@ -38,7 +38,7 @@ export const ArtworkCard = ({
 
       <div className="relative overflow-hidden rounded-t-2xl">
         <img
-          src={artwork.image_path}
+          src={artwork.thumb_path}
           alt={artwork.title}
           className={`w-full ${cardSizes[size]} object-cover ${!isTouchDevice ? "transition-transform duration-300 will-change-transform group-hover:scale-105" : ""}`}
           loading="lazy"

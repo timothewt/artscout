@@ -9,6 +9,7 @@ class ArtworkRead(BaseModel):
     genre: Optional[str] = Field(None, description="Artwork genre")
     year: Optional[int] = Field(None, le=2030, description="Year created")
     image_path: str = Field(..., min_length=1, description="Path to artwork image")
+    thumb_path: str = Field(..., min_length=1, description="Path to artwork thumbnail")
     likes: int = Field(0, ge=0, description="Number of likes")
     emb_idx: int = Field(..., ge=0, description="Embedding index")
 

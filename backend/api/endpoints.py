@@ -5,6 +5,7 @@ from backend.db import (
     get_artwork_by_id,
     search_artworks_by_title,
     add_to_artworks_likes_by_id,
+    increment_artwork_display_count,
     get_artworks_by_random,
     get_artworks_by_ids,
     get_report_reasons,
@@ -59,11 +60,18 @@ def get_random_artworks(request: Request, k: int = Query(10, gt=0, le=100)):
     with get_session() as session:
         artworks, num_artworks = get_artworks_by_random(session, k)
 
+        # Process artwork paths
         for art in artworks:
             art.image_path = replace_data_by_media(art.image_path, request)
             art.thumb_path = replace_data_by_media(art.thumb_path, request)
 
-        return {"artworks": artworks, "num_artworks": num_artworks}
+    # Increment display counts in a separate session to avoid detaching objects
+    with get_session() as update_session:
+        for art in artworks:
+            increment_artwork_display_count(update_session, art.id)
+        update_session.commit()
+
+    return {"artworks": artworks, "num_artworks": num_artworks}
 
 
 @router.get("/artworks", response_model=dict[str, list[ArtworkRead] | int])
@@ -73,20 +81,28 @@ def get_artworks(
     ids: list[int] = Query(None),
     k: int = Query(10, gt=0, le=100),
     page: int = Query(0, ge=0, le=100),
+    session_id: str = Query("", description="Session ID for consistent pagination"),
 ):
     with get_session() as session:
         if q is not None:
-            artworks, num_artworks = search_artworks_by_title(session, q, k, page)
+            artworks, num_artworks = search_artworks_by_title(session, q, k, page, session_id)
         elif ids:
             artworks, num_artworks = get_artworks_by_ids(session, ids, k, page)
         else:
             raise HTTPException(status_code=400, detail="Either 'q' or 'ids' parameter is required")
 
+        # Process artwork paths
         for art in artworks:
             art.image_path = replace_data_by_media(art.image_path, request)
             art.thumb_path = replace_data_by_media(art.thumb_path, request)
 
-        return {"artworks": artworks, "num_artworks": num_artworks}
+    # Increment display counts in a separate session to avoid detaching objects
+    with get_session() as update_session:
+        for art in artworks:
+            increment_artwork_display_count(update_session, art.id)
+        update_session.commit()
+
+    return {"artworks": artworks, "num_artworks": num_artworks}
 
 
 @router.post("/artworks/recommendations", response_model=RecommendationResponse)
@@ -106,9 +122,16 @@ def recommend_artworks(request: Request, rec_request: RecommendationRequest):
                 processing_time=recommendation_duration,
             )
 
+        # Process artwork paths
         for art in recommendations:
             art.image_path = replace_data_by_media(art.image_path, request)
             art.thumb_path = replace_data_by_media(art.thumb_path, request)
+
+        # Increment display counts in a separate session to avoid detaching objects
+        with get_session() as update_session:
+            for art in recommendations:
+                increment_artwork_display_count(update_session, art.id)
+            update_session.commit()
 
         return RecommendationResponse(recommendation_id=stored_recommendation.id, artworks=recommendations)
 
@@ -167,7 +190,12 @@ def get_artwork(
         artwork.image_path = replace_data_by_media(artwork.image_path, request)
         artwork.thumb_path = replace_data_by_media(artwork.thumb_path, request)
 
-        return artwork
+    # Increment display count in a separate session to avoid detaching object
+    with get_session() as update_session:
+        increment_artwork_display_count(update_session, artwork_id)
+        update_session.commit()
+
+    return artwork
 
 
 @router.get("/report-reasons", response_model=list[ReportReasonRead])

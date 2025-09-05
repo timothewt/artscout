@@ -54,9 +54,11 @@ const ArtworkPage = () => {
   const handleToggleLike = async (artworkId: string, isLiked: boolean) => {
     if (isLiking || !artwork) return;
 
+    const recommendationId = location.state?.recommendationId;
+
     setIsLiking(true);
     try {
-      await toggleLike(artworkId, isLiked);
+      await toggleLike(artworkId, isLiked, recommendationId);
       setArtwork((prev) =>
         prev
           ? { ...prev, likes: isLiked ? prev.likes - 1 : prev.likes + 1 }

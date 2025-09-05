@@ -43,17 +43,25 @@ def get_artworks_by_emb_idx(session: Session, indices: list[int]) -> Sequence[Ar
     return session.execute(statement).scalars().all()
 
 
-def search_artworks_by_title(session: Session, query: str, k: int = 10, page: int = 0) -> tuple[Sequence[Artwork], int]:
+def search_artworks_by_title(
+    session: Session, query: str, k: int = 10, page: int = 0, session_id: str = ""
+) -> tuple[Sequence[Artwork], int]:
+    session_hash = hash(session_id + query) % 2147483647
     statement_ids = text(
         """
         SELECT a.* FROM artwork_titles
         JOIN artworks a ON a.id = artwork_titles.rowid
         WHERE artwork_titles MATCH :query
-        ORDER BY a.likes DESC
+        ORDER BY (
+            LN(2.7 + a.likes) + 
+            (ABS((a.id * 1103515245 + :session_hash) % 1000000)) / 1000000.0 * 3
+        ) DESC
         LIMIT :limit OFFSET :offset
         """
     )
-    result_ids = session.execute(statement_ids, {"query": query, "limit": k, "offset": page * k})
+    result_ids = session.execute(
+        statement_ids, {"query": query, "limit": k, "offset": page * k, "session_hash": session_hash}
+    )
     ids = [row.id for row in result_ids]
     statement_num = text(
         """
@@ -78,6 +86,11 @@ def add_to_artworks_likes_by_id(session: Session, artwork_id: int, value: int) -
     statement = update(Artwork).where(Artwork.id == artwork_id).values(likes=Artwork.likes + value)
     session.execute(statement)
     session.commit()
+
+
+def increment_artwork_display_count(session: Session, artwork_id: int) -> None:
+    statement = update(Artwork).where(Artwork.id == artwork_id).values(display_count=Artwork.display_count + 1)
+    session.execute(statement)
 
 
 def create_user_like(session: Session, user_identifier: str, artwork_id) -> UserLike:

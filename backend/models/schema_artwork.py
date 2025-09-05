@@ -11,6 +11,7 @@ class ArtworkRead(BaseModel):
     image_path: str = Field(..., min_length=1, description="Path to artwork image")
     thumb_path: str = Field(..., min_length=1, description="Path to artwork thumbnail")
     likes: int = Field(0, ge=0, description="Number of likes")
+    display_count: int = Field(0, ge=0, description="Number of times displayed")
     emb_idx: int = Field(..., ge=0, description="Embedding index")
 
     model_config = ConfigDict(from_attributes=True)

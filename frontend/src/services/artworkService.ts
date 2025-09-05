@@ -2,10 +2,25 @@ const API_BASE =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
 
 export const artworkService = {
-  async search(query: string, num_items: number = 12, page: number = 0) {
+  async search(
+    query: string,
+    num_items: number = 12,
+    page: number = 0,
+    sessionId: string = "",
+  ) {
     try {
+      const params = new URLSearchParams({
+        q: query,
+        k: num_items.toString(),
+        page: page.toString(),
+      });
+
+      if (sessionId) {
+        params.append("session_id", sessionId);
+      }
+
       const response = await fetch(
-        `${API_BASE}/artworks?q=${encodeURIComponent(query)}&k=${num_items}&page=${page}`,
+        `${API_BASE}/artworks?${params.toString()}`,
         {
           headers: {
             Accept: "application/json",

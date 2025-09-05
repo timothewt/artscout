@@ -14,4 +14,5 @@ class Artwork(Base):
     image_path: Mapped[str] = mapped_column(nullable=False)  # Relative path to image from the project root.
     thumb_path: Mapped[str] = mapped_column(nullable=False)  # Relative path to thumbnail from the project root.
     likes: Mapped[int] = mapped_column(nullable=True, default=0)  # Number of likes received by users.
+    display_count: Mapped[int] = mapped_column(nullable=True, default=0)  # Number of times artwork has been displayed.
     emb_idx: Mapped[int] = mapped_column(nullable=False)  # Index in embedding matrix.

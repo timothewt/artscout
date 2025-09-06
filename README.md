@@ -8,6 +8,7 @@
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=fff)](https://www.docker.com/)
 
 ## ✨ Features
+---
 
 - **🎨 Artwork Discovery**: Browse through a curated collection of 81,000+ artworks from various artists and genres
 - **🔍 Smart Search**: Full-text search across artwork titles, artists, and genres with instant results
@@ -19,16 +20,38 @@
 - **🔒 Production Ready**: Scalable FastAPI backend with health checks and proper error handling
 
 ## 🏗️ Architecture
+---
 
 ```
 artscout/
-├── backend/			   # FastAPI server & core services
-└── frontend/              # React web application
-├── docker-compose.yml     # Production deployment
-└── pyproject.toml         # Project configuration
+├── backend/                    # FastAPI backend server
+│   ├── api/                   # REST API endpoints and routing
+│   ├── db/                    # Database queries and connection management
+│   ├── models/                # SQLAlchemy models and Pydantic schemas
+│   ├── services/              # Business logic and recommendation engine
+│   ├── tests/                 # Backend test suite
+│   └── utils/                 # Helper functions and utilities
+├── frontend/                   # React web application
+│   ├── public/                # Static assets and manifest
+│   └── src/                   # Source code
+│       ├── assets/            # Images, fonts, and static resources
+│       ├── components/        # React components
+│       │   ├── artwork/       # Artwork-specific components
+│       │   ├── layout/        # Layout and navigation components
+│       │   ├── modals/        # Modal dialogs and overlays
+│       │   └── ui/            # Reusable UI components
+│       ├── contexts/          # React context providers
+│       ├── hooks/             # Custom React hooks
+│       ├── pages/             # Route-level page components
+│       ├── services/          # API client and external services
+│       ├── types/             # TypeScript type definitions
+│       └── utils/             # Frontend utility functions
+├── docker-compose.yml         # Production deployment configuration
+└── pyproject.toml             # Project dependencies and configuration
 ```
 
 ## 🚀 Quick Start
+---
 
 ### Prerequisites
 
@@ -118,21 +141,21 @@ For local development and customization:
 
 4. **Install frontend dependencies**
    ```bash
-   cd src/frontend
+   cd ./frontend
    npm install
-   cd ../..
+   cd ../
    ```
 
 5. **Start the development servers**
    
    **Backend (Terminal 1):**
    ```bash
-   uvicorn src.backend.main:app --reload --port 8000 --host 0.0.0.0
+   uvicorn backend.main:app --reload --port 8000 --host 0.0.0.0
    ```
    
    **Frontend (Terminal 2):**
    ```bash
-   cd src/frontend
+   cd ./frontend
    npm run dev
    ```
 
@@ -141,6 +164,7 @@ For local development and customization:
 > **Note**: In development, the database initialization is a separate step. In Docker, it happens automatically at container startup.
 
 ## 📦 Dependencies
+---
 
 ### Core Technologies
 - **PyTorch** - For the recommender system
@@ -154,5 +178,6 @@ For local development and customization:
 - **Timothé Watteau** - *timothe.wt@gmail.com*
 
 ## 📄 License
+---
 
 This project is under license Apache 2.0.

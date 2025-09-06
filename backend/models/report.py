@@ -20,6 +20,7 @@ class Report(Base):
     artwork_id: Mapped[int] = mapped_column(ForeignKey("artworks.id"), nullable=False)
     reason_id: Mapped[int] = mapped_column(ForeignKey("report_reasons.id"), nullable=False)
     description: Mapped[str] = mapped_column(String, nullable=True, default="")
+    reporter_ip: Mapped[str] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
     status: Mapped[str] = mapped_column(String, nullable=False, default=ReportStatus.pending.value)
 

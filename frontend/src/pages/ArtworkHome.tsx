@@ -110,9 +110,7 @@ export default function ArtworkHome() {
               </div>
               <div className="max-w-3xl mx-auto text-center">
                 <p className="text-lg text-gray-700 font-medium mb-4">
-                  Search and explore thousands of artworks. Build your personal
-                  collection and get AI-powered recommendations tailored just
-                  for you.
+                  Discover thousands of artworks curated just for you.
                 </p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-gray-600">
                   <div className="flex items-center gap-2">

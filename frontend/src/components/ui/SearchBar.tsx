@@ -9,13 +9,7 @@ export const SearchBar = ({
   placeholder = "Search artworks, artists, genres...",
 }: SearchBarProps) => {
   const quickSearches = useMemo(
-    () => [
-      "Impressionism",
-      "Modern Art",
-      "Renaissance",
-      "Abstract",
-      "Portraits",
-    ],
+    () => ["Impressionism", "Realism", "Abstract", "Pop Art", "Baroque"],
     [],
   );
 

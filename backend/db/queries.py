@@ -1,4 +1,3 @@
-import random
 from typing import Sequence
 from sqlalchemy.orm import Session
 from sqlalchemy import func, select, text, update, case
@@ -75,11 +74,9 @@ def search_artworks_by_title(
 
 
 def get_artworks_by_random(session: Session, k: int = 10) -> tuple[Sequence[Artwork], int]:
-    min_id, max_id = session.query(func.min(Artwork.id), func.max(Artwork.id)).first()
-    if max_id is None:
-        return [], 0
-    random_ids = [random.randint(min_id, max_id) for _ in range(k * 3)]
-    return session.query(Artwork).filter(Artwork.id.in_(random_ids)).limit(k).all(), k
+    statement = select(Artwork).order_by(func.random()).limit(k)
+    artworks = session.execute(statement).scalars().all()
+    return artworks, k
 
 
 def add_to_artworks_likes_by_id(session: Session, artwork_id: int, value: int) -> None:
@@ -94,11 +91,8 @@ def increment_artwork_display_count(session: Session, artwork_id: int) -> None:
 
 
 def create_user_like(session: Session, user_identifier: str, artwork_id) -> UserLike:
-    existing = (
-        session.query(UserLike)
-        .filter(UserLike.user_identifier == user_identifier, UserLike.artwork_id == artwork_id)
-        .first()
-    )
+    statement = select(UserLike).where(UserLike.user_identifier == user_identifier, UserLike.artwork_id == artwork_id)
+    existing = session.execute(statement).scalars().first()
 
     if existing:
         if existing.is_active:
@@ -114,11 +108,10 @@ def create_user_like(session: Session, user_identifier: str, artwork_id) -> User
 
 
 def remove_user_like(session: Session, user_identifier: str, artwork_id) -> bool:
-    user_like = (
-        session.query(UserLike)
-        .filter(UserLike.user_identifier == user_identifier, UserLike.artwork_id == artwork_id, UserLike.is_active)
-        .first()
+    statement = select(UserLike).where(
+        UserLike.user_identifier == user_identifier, UserLike.artwork_id == artwork_id, UserLike.is_active
     )
+    user_like = session.execute(statement).scalars().first()
     if user_like:
         user_like.is_active = False
         session.commit()
@@ -152,15 +145,12 @@ def create_recommendation_view(
     session: Session, user_identifier: str, recommendation_id: int, artwork_id: int
 ) -> RecommendationView:
     # Check if view already exists
-    existing = (
-        session.query(RecommendationView)
-        .filter(
-            RecommendationView.user_identifier == user_identifier,
-            RecommendationView.recommendation_id == recommendation_id,
-            RecommendationView.artwork_id == artwork_id,
-        )
-        .first()
+    statement = select(RecommendationView).where(
+        RecommendationView.user_identifier == user_identifier,
+        RecommendationView.recommendation_id == recommendation_id,
+        RecommendationView.artwork_id == artwork_id,
     )
+    existing = session.execute(statement).scalars().first()
 
     if existing:
         return existing  # Return existing view, don't create duplicate
@@ -177,15 +167,12 @@ def create_recommendation_like(
     session: Session, user_identifier: str, recommendation_id: int, artwork_id: int
 ) -> RecommendationLike:
     # Check if like already exists
-    existing = (
-        session.query(RecommendationLike)
-        .filter(
-            RecommendationLike.user_identifier == user_identifier,
-            RecommendationLike.recommendation_id == recommendation_id,
-            RecommendationLike.artwork_id == artwork_id,
-        )
-        .first()
+    statement = select(RecommendationLike).where(
+        RecommendationLike.user_identifier == user_identifier,
+        RecommendationLike.recommendation_id == recommendation_id,
+        RecommendationLike.artwork_id == artwork_id,
     )
+    existing = session.execute(statement).scalars().first()
 
     if existing:
         return existing  # Return existing like, don't create duplicate
@@ -202,15 +189,12 @@ def create_recommendation_share(
     session: Session, user_identifier: str, recommendation_id: int, artwork_id: int
 ) -> RecommendationShare:
     # Check if share already exists
-    existing = (
-        session.query(RecommendationShare)
-        .filter(
-            RecommendationShare.user_identifier == user_identifier,
-            RecommendationShare.recommendation_id == recommendation_id,
-            RecommendationShare.artwork_id == artwork_id,
-        )
-        .first()
+    statement = select(RecommendationShare).where(
+        RecommendationShare.user_identifier == user_identifier,
+        RecommendationShare.recommendation_id == recommendation_id,
+        RecommendationShare.artwork_id == artwork_id,
     )
+    existing = session.execute(statement).scalars().first()
 
     if existing:
         return existing  # Return existing share, don't create duplicate
@@ -233,8 +217,10 @@ def get_report_reason_by_id(session: Session, reason_id: int) -> ReportReason | 
     return session.execute(statement).scalars().first()
 
 
-def create_report(session: Session, artwork_id: int, reason_id: int, description: str = "") -> Report:
-    report = Report(artwork_id=artwork_id, reason_id=reason_id, description=description)
+def create_report(
+    session: Session, artwork_id: int, reason_id: int, description: str = "", reporter_ip: str = None
+) -> Report:
+    report = Report(artwork_id=artwork_id, reason_id=reason_id, description=description, reporter_ip=reporter_ip)
     session.add(report)
     session.commit()
     session.refresh(report)

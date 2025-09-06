@@ -207,8 +207,11 @@ def get_report_reason_list():
 
 
 @router.post("/reports", response_model=ReportRead, status_code=201)
-def create_artwork_report(report_data: ReportCreate):
+def create_artwork_report(request: Request, report_data: ReportCreate):
     """Create a new report for an artwork."""
+    # Get client IP address
+    client_ip = request.client.host if request.client else None
+
     with get_session() as session:
         # Verify artwork exists
         artwork = get_artwork_by_id(session, report_data.artwork_id)
@@ -223,7 +226,7 @@ def create_artwork_report(report_data: ReportCreate):
         # Create the report
         try:
             report = create_report(
-                session, report_data.artwork_id, report_data.reason_id, report_data.description or ""
+                session, report_data.artwork_id, report_data.reason_id, report_data.description or "", client_ip
             )
             return report
         except Exception as e:

@@ -23,7 +23,7 @@ def create_fts5_table() -> None:
             text(
                 """
                 CREATE VIRTUAL TABLE IF NOT EXISTS artwork_titles 
-                USING fts5(artist, title, genre, content='artworks', content_rowid='id')
+                USING fts5(artist, title, genre, year, content='artworks', content_rowid='id')
                 """
             )
         )

@@ -215,7 +215,7 @@ export const useArtworkManager = (userIdentifier: string) => {
       const data = await artworkService.getRecommendations(
         selectedArtworks.map((art) => art.id),
         userIdentifier,
-        Array.from(likedArtworks).slice(0, NUM_LIKES_USED_REC),
+        Array.from(likedArtworks).slice(-NUM_LIKES_USED_REC),
         NUM_RECOMMENDATIONS,
       );
       setSearchQuery("");

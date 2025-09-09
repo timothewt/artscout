@@ -1158,4 +1158,6 @@ EMBEDDINGS_MATRIX_PATH = os.path.join(os.path.dirname(__file__), "../data/embedd
 
 DB_PATH = "./database.sqlite"  # database file path from the project root  # database file path from the project root.
 
-REC_LIKES_ALPHA = 0.4  # The importance given to the likes over the collection. In [0,1].
+REC_LIKES_ALPHA = 0.2  # The importance given to the likes over the collection. In [0,1].
+REC_MMR_DIVERSITY = 0.4  # The diversity parameter used in Maximal Marginal Relevance. In [0,1].
+REC_MMR_CANDIDATE_MULTIPLIER = 50  # The multiplier used to define the pool of relevant items.

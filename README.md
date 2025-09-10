@@ -12,11 +12,11 @@
 
 - **🎨 Artwork Discovery**: Browse through a curated collection of 81,000+ artworks from various artists and genres
 - **🔍 Smart Search**: Full-text search across artwork titles, artists, and genres with instant results
-- **🤖 AI-Powered Recommendations**: Get personalized artwork suggestions based on your likes using deep learning models
+- **🤖 AI-Powered Recommendations**: Get personalized artwork suggestions based on your selection using deep learning models
 - **❤️ Like System**: Save your favorite artworks and get better recommendations over time
 - **🎲 Feeling Lucky**: Discover random artworks when you're in an exploratory mood
 - **🚀 Fast & Responsive**: Modern React frontend with optimized API performance
-- **🐳 Docker Ready**: One-command deployment with automatic database initialization
+- **🐳 Docker Ready**: One-command deployment
 - **🔒 Production Ready**: Scalable FastAPI backend with health checks and proper error handling
 
 ## 🏗️ Architecture
@@ -77,7 +77,7 @@ The fastest way to get ArtScout running with automatic database setup:
    Create a `.env` file based on `.env.example`:
    ```bash
    cp .env.example .env
-   # Edit .env to set your API URLs for Cloudflare tunnels if needed
+   # Edit .env to set your API URLs
    ```
 
 3. **Build and launch**
@@ -88,12 +88,6 @@ The fastest way to get ArtScout running with automatic database setup:
    docker compose build --no-cache
    docker compose up
    ```
-
-   The first startup will:
-   - 🏗️ Build the containers
-   - 🎨 Initialize the database with 81,000+ artworks
-   - 🔍 Create search indexes
-   - 🚀 Start the application
 
 4. **Access the app**
 
@@ -123,30 +117,14 @@ For local development and customization:
    pip install -e ".[dev]"
    ```
 
-3. **Initialize the database**
-   
-   **Important**: You need to populate the database before starting the backend:
-   
-   ```bash
-   # Make sure you have the artwork data in the data/ directory
-   # Then run the database initialization script
-   python scripts/init_database.py
-   ```
-   
-   This will:
-   - Create the SQLite database tables
-   - Import all artwork metadata from `data/metadata.csv`
-   - Set up the full-text search index
-   - Process 81,000+ artworks with progress indicators
-
-4. **Install frontend dependencies**
+3. **Install frontend dependencies**
    ```bash
    cd ./frontend
    npm install
    cd ../
    ```
 
-5. **Start the development servers**
+4. **Start the development servers**
    
    **Backend (Terminal 1):**
    ```bash
@@ -159,9 +137,7 @@ For local development and customization:
    npm run dev
    ```
 
-6. **Open your browser to** `http://localhost:5173`
-
-> **Note**: In development, the database initialization is a separate step. In Docker, it happens automatically at container startup.
+5. **Open your browser to** `http://localhost:5173`
 
 ## 📦 Dependencies
 ---
@@ -170,7 +146,7 @@ For local development and customization:
 - **PyTorch** - For the recommender system
 
 ### Web Application Stack
-- **FastAPI** - Modern, fast web framework for APIs
+- **FastAPI** - Modern, fast framework for APIs
 - **React** - Component-based frontend framework
 
 ## 👥 Author

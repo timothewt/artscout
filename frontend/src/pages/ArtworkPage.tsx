@@ -71,7 +71,7 @@ const ArtworkPage = () => {
     }
   };
 
-  const handleBack = () => navigate("/");
+  const handleBack = () => navigate("/app");
 
   if (loading) {
     return (

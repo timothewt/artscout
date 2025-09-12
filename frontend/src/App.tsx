@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { ArtworkProvider } from "./contexts/ArtworkContext";
+import HomePage from "./pages/HomePage";
 import ArtworkHome from "./pages/ArtworkHome";
 import ArtworkPage from "./pages/ArtworkPage";
 
@@ -9,7 +10,8 @@ function App() {
     <ArtworkProvider>
       <Router>
         <Routes>
-          <Route path="/" element={<ArtworkHome />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/app" element={<ArtworkHome />} />
           <Route path="/artwork/:id" element={<ArtworkPage />} />
         </Routes>
         <Toaster

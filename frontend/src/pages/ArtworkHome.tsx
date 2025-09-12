@@ -102,11 +102,16 @@ export default function ArtworkHome() {
             {/* Header */}
             <div className="text-center mb-12 pt-6">
               <div className="mb-6 lg:ml-0 ml-12">
-                <img
-                  src="/logo.png"
-                  alt="ArtScout - AI-powered art discovery platform"
-                  className="h-16 object-contain mx-auto"
-                />
+                <button
+                  onClick={() => navigate("/")}
+                  className="hover:scale-105 transition-transform duration-200"
+                >
+                  <img
+                    src="/logo.png"
+                    alt="ArtScout - AI-powered art discovery platform"
+                    className="h-16 object-contain mx-auto"
+                  />
+                </button>
               </div>
               <div className="max-w-3xl mx-auto text-center">
                 <p className="text-lg text-gray-700 font-medium mb-4">

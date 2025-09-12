@@ -30,7 +30,8 @@ export const ArtworkCard = ({
 
   return (
     <div
-      className={`group relative bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg hover:shadow-2xl transition-transform duration-300 will-change-transform overflow-hidden border border-white/40 hover:border-[#7c3aed]/70 hover:-translate-y-2 ${compact ? "h-auto" : ""} ${isTouchDevice ? "shadow-md border-gray-200" : ""}`}
+      className={`group relative bg-white/80 backdrop-blur-lg rounded-2xl shadow-lg hover:shadow-2xl transition-transform duration-300 will-change-transform overflow-hidden border border-white/40 hover:border-[#7c3aed]/70 hover:-translate-y-2 cursor-pointer ${compact ? "h-auto" : ""} ${isTouchDevice ? "shadow-md border-gray-200" : ""}`}
+      onClick={() => onView(artwork)}
     >
       {!isTouchDevice && (
         <div className="absolute inset-0 bg-gradient-to-br from-[#3e185f]/10 via-transparent to-[#7c3aed]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
@@ -61,9 +62,26 @@ export const ArtworkCard = ({
               : "opacity-0 group-hover:opacity-100 transition-all duration-400 transform translate-y-2 group-hover:translate-y-0"
           }`}
         >
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleLike(artwork.id, isLiked);
+            }}
+            disabled={isLiking}
+            className={`p-2.5 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-110 backdrop-blur-sm focus:ring-2 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${
+              isLiked
+                ? "bg-red-500 hover:bg-red-600 focus:ring-red-300 text-white"
+                : "bg-white/90 hover:bg-red-50 focus:ring-red-300 text-red-500"
+            }`}
+            aria-label={`${isLiked ? "Unlike" : "Like"} ${artwork.title} (${artwork.likes} likes)`}
+          >
+            <Heart size={16} className={isLiked ? "fill-current" : ""} />
+          </button>
+
           {showAddButton && (
             <button
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 if (isInCollection) {
                   onRemove(artwork.id);
                 } else {
@@ -86,7 +104,10 @@ export const ArtworkCard = ({
 
           {showRemoveButton && (
             <button
-              onClick={() => onRemove(artwork.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onRemove(artwork.id);
+              }}
               className="bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-110 backdrop-blur-sm focus:ring-2 focus:ring-red-300 focus:outline-none"
               title="Remove from collection"
               aria-label={`Remove ${artwork.title} from collection`}
@@ -94,39 +115,6 @@ export const ArtworkCard = ({
               <X size={16} />
             </button>
           )}
-        </div>
-
-        <div
-          className={`absolute bottom-0 left-0 right-0 p-3 ${
-            isTouchDevice
-              ? "transform translate-y-0"
-              : "transform translate-y-full group-hover:translate-y-0 transition-transform duration-400"
-          }`}
-        >
-          <div className="flex gap-2">
-            <button
-              onClick={() => onToggleLike(artwork.id, isLiked)}
-              disabled={isLiking}
-              className={`flex items-center gap-2 px-3 py-2 backdrop-blur-sm rounded-full transition-all duration-300 hover:scale-105 shadow-lg font-medium text-sm focus:ring-2 focus:ring-red-300 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${
-                isLiked
-                  ? "bg-red-500 text-white"
-                  : "bg-white/90 text-red-500 hover:bg-red-50"
-              }`}
-              aria-label={`${isLiked ? "Unlike" : "Like"} ${artwork.title} (${artwork.likes} likes)`}
-            >
-              <Heart size={14} className={isLiked ? "fill-current" : ""} />
-              <span>{isLiking ? "..." : artwork.likes}</span>
-            </button>
-
-            <button
-              onClick={() => onView(artwork)}
-              className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-white/90 backdrop-blur-sm text-gray-700 hover:bg-[#5b2c87] hover:text-white rounded-full transition-all duration-300 hover:scale-105 shadow-lg font-medium text-sm focus:ring-2 focus:ring-[#7c3aed] focus:outline-none"
-              aria-label={`View details for ${artwork.title}`}
-            >
-              <Eye size={14} />
-              <span>View</span>
-            </button>
-          </div>
         </div>
       </div>
 

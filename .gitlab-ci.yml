@@ -99,7 +99,7 @@ build:
     - apk update && apk add openssh-client rsync
   script:
     # Copy the docker-compose.yml file to the server
-    - rsync -az -e "ssh -i $ID_ED25519 -o StrictHostKeyChecking=no" docker-compose.yml $SERVER_USER@$SERVER_IP:/home/$SERVER_USER/
+    - rsync -az -e "ssh -i $ID_ED25519 -o StrictHostKeyChecking=no" docker-compose.yml $SERVER_USER@$SERVER_IP:/home/$SERVER_USER/artscout/
 
     # Start the containers with Docker compose
     - ssh -i $ID_ED25519 -o StrictHostKeyChecking=no $SERVER_USER@$SERVER_IP "echo $CI_JOB_TOKEN | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY"

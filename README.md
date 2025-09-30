@@ -133,8 +133,7 @@ For local development and customization:
    
    **Frontend (Terminal 2):**
    ```bash
-   cd ./frontend
-   npm run dev
+   cd ./frontend npm run dev
    ```
 
 5. **Open your browser to** `http://localhost:5173`

@@ -46,8 +46,7 @@ def search_artworks_by_title(
     session: Session, query: str, k: int = 10, page: int = 0, session_id: str = ""
 ) -> tuple[Sequence[Artwork], int]:
     session_hash = hash(session_id + query) % 2147483647
-    statement_ids = text(
-        """
+    statement_ids = text("""
         SELECT a.* FROM artwork_titles
         JOIN artworks a ON a.id = artwork_titles.rowid
         WHERE artwork_titles MATCH :query
@@ -56,19 +55,16 @@ def search_artworks_by_title(
             (ABS((a.id * 1103515245 + :session_hash) % 1000000)) / 1000000.0 * 3
         ) DESC
         LIMIT :limit OFFSET :offset
-        """
-    )
+        """)
     result_ids = session.execute(
         statement_ids, {"query": query, "limit": k, "offset": page * k, "session_hash": session_hash}
     )
     ids = [row.id for row in result_ids]
-    statement_num = text(
-        """
+    statement_num = text("""
         SELECT count(*) FROM artwork_titles
         JOIN artworks a ON a.id = artwork_titles.rowid
         WHERE artwork_titles MATCH :query
-        """
-    )
+        """)
     result_num = session.execute(statement_num, {"query": query}).scalar_one()
     return get_artworks_by_ids(session, ids)[0], result_num
 

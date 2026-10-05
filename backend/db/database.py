@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from backend.db.base import Base
 from backend.constants import DB_PATH
 
-
 sqlite_url = f"sqlite:///{DB_PATH}"
 engine = create_engine(sqlite_url)
 SessionLocal = sessionmaker(bind=engine)
@@ -19,14 +18,10 @@ def create_db_and_tables() -> None:
 def create_fts5_table() -> None:
     """Creates the virtual table used to search for artworks."""
     with SessionLocal() as session:
-        session.execute(
-            text(
-                """
+        session.execute(text("""
                 CREATE VIRTUAL TABLE IF NOT EXISTS artwork_titles 
                 USING fts5(artist, title, genre, year, content='artworks', content_rowid='id')
-                """
-            )
-        )
+                """))
         session.execute(text("INSERT INTO artwork_titles(artwork_titles) VALUES('rebuild');"))
         session.commit()
 
